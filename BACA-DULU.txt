@@ -1,10 +1,10 @@
 RUTE DAPUR - cara memasang
 
-1. Buka github.com, buat repo baru bernama rute-dapur (Public), jangan centang apa pun.
+1. Buka github.com, buat repo baru bernama rute-bgn (Public), jangan centang apa pun.
 2. Klik "uploading an existing file", lalu seret SEMUA file di folder ini
    (isi foldernya, bukan foldernya). Klik Commit changes.
 3. Buka Settings > Pages. Source: Deploy from a branch, Branch: main, folder: / (root). Save.
-4. Tunggu 1-2 menit, buka https://NAMA-AKUN.github.io/rute-dapur/ di Chrome HP.
+4. Tunggu 1-2 menit, buka https://NAMA-AKUN.github.io/rute-bgn/ di Chrome HP.
 5. Menu titik tiga > Tambahkan ke layar utama / Instal aplikasi.
 6. Di aplikasi, buka Pengaturan (kanan atas) dan isi nomor WA Ayah.
 

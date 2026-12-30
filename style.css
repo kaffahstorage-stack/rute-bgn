@@ -27,6 +27,12 @@ button{cursor:pointer;color:inherit}
 #app[data-view=dapur] #teduh{background:linear-gradient(#0c1a10b3 0,#0c1a1000 42%,#0c1a10e6)}
 #app[data-view=atur] #teduh{background:#0c1a10b0}
 
+.daftar{display:none}
+.atas .besarh{font-size:32px}
+.namahalte{background:none;border:0}
+.namahalte .tag{position:absolute;left:22px;top:-11px}
+.titikw{border-radius:50%;background:#fff;border:3px solid #16201b}
+.titikw.on{background:var(--kuning);border-color:#fff;box-shadow:0 3px 8px #0009;animation:pop .35s cubic-bezier(.3,1.6,.6,1) backwards}
 .kosong{flex:1;pointer-events:none!important}
 .atas{padding:calc(12px + var(--st)) 16px 0 20px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
 .atas h1{font-size:28px}
@@ -168,6 +174,60 @@ textarea{resize:vertical;min-height:84px}
 .saya:after{background:#1f7fe8;border:3px solid #fff}
 .sorot:before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--kuning);animation:denyut 2s ease-out infinite}
 .alir{animation:alir 1.2s linear infinite}
+
+/* ---------- desktop ---------- */
+@media (min-width:768px){
+#app{max-width:none;--side:clamp(380px,32vw,470px)}
+#app[data-view]{--mh:100%;background:#1d3a1c}
+#map{left:var(--side)}
+#teduh{display:none}
+#isi{right:auto;width:var(--side);background:#fff;box-shadow:6px 0 24px #0006}
+.kosong{display:none}
+.panel{flex:1;min-height:0;border-radius:0;box-shadow:none;padding:18px 24px 24px;animation:none}
+.chips{flex-wrap:wrap;margin:0;padding:0;overflow:visible}
+#panelPeta .btn{font-size:17px;padding-inline:8px}
+.atas,.judul,.kepala{flex:none;height:auto;padding:24px;background:linear-gradient(100deg,#004d32f0 0,#006341b8 60%,#00634166),url(peta.webp) 62% 43%/1100px auto}
+.atas{min-height:96px}
+.atas h1,.judul h1,.kepala h1,.atas .besarh{font-size:36px;max-width:none}
+.judul{flex-flow:row wrap;column-gap:32px;row-gap:14px;padding-top:14px}
+.judul .balik{width:100%;margin-right:60%}
+.judul h1{width:100%}
+.judul.pendek h1{font-size:28px}
+.kepala{padding-top:14px;gap:26px}
+.kepala p{font-size:16px;margin-top:4px}
+.daftar{display:block;flex:1;min-height:0;overflow-y:auto;margin:0 -24px;padding:0 24px;border-top:1px solid var(--garis)}
+.daftar .baris{min-height:60px;animation:none}
+.bulat{flex:none;width:22px;height:22px;border-radius:50%;background:var(--kuning);border:2px solid var(--gelap);display:flex;align-items:center;justify-content:center}
+.bulat.kira{background:#fff;border-style:dashed}
+.bulat.sudah{background:var(--hijau);border-color:var(--hijau);color:#fff}
+.bulat svg{width:13px}
+.gulir{margin:0 -24px;padding:0 24px}
+.panel .btn{min-height:54px}
+#panelPeta>.dua{margin-top:4px}
+.badan{background:#f1f3f0;padding:20px 24px 28px;gap:18px}
+.kaki{padding:16px 24px 24px;box-shadow:0 -1px 0 var(--garis)}
+#app[data-view=wilayah] #isi{background:linear-gradient(#0c1a10d9,#0c1a1099),url(peta.webp) 60% 50%/1400px auto}
+#app[data-view=wilayah] .atas{background:none;padding:14px 24px 0}
+.papanwrap{padding:18px 24px 20px}
+.bawah{padding:0 24px 24px}
+.alat{position:fixed;right:24px;bottom:28px;margin:0}
+.contoh{position:fixed;left:calc(var(--side) + 24px);bottom:28px;margin:0;font-size:14px;padding:8px 14px 6px}
+#pesan{left:calc(var(--side) + 24px);right:auto;top:24px;max-width:420px}
+#lembar{align-items:center;justify-content:center;padding:24px}
+#lembar .panel{flex:none;width:100%;max-width:540px;max-height:100%;padding:28px;border-radius:24px;box-shadow:0 24px 70px #000a;animation:naik .35s cubic-bezier(.2,.8,.2,1)}
+.surat{max-height:none}
+#app .leaflet-top,#app[data-view] .leaflet-top{top:0}
+#app[data-view] .leaflet-control-container{display:block!important}
+.leaflet-control-attribution{font-size:12px!important}
+}
+@media (hover:hover){
+.btn,.chip,.ikon,.sm,.baris,.tugas button,.tambah{transition:background-color .15s,filter .15s,transform .15s}
+.btn:not(:disabled):hover,.sm:hover,.ikon:hover{filter:brightness(.94)}
+.chip:not([aria-pressed=true]):hover{background:#d5dcd7}
+.baris:hover{background:#eef5f1;box-shadow:0 0 0 100vmax #eef5f1;clip-path:inset(0 -24px)}
+.pilih:not(:disabled):hover b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+}
+.daftar .baris[aria-pressed=true]{background:#dff0e7;box-shadow:0 0 0 100vmax #dff0e7;clip-path:inset(0 -24px)}
 
 @keyframes naik{from{transform:translateY(60px);opacity:.3}}
 @keyframes turun{from{transform:translateY(-40px);opacity:0}}
