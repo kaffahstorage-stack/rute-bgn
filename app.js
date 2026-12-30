@@ -10,6 +10,7 @@ const tglPanjang = () => new Date().toLocaleDateString('id-ID', { weekday: 'long
 const besar = matchMedia('(min-width: 768px)'); /* tampilan desktop */
 const tenang = matchMedia('(prefers-reduced-motion: reduce)');
 const CENTANG = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5l3.6 3.6L13.5 4" fill="none" stroke="currentColor" stroke-width="2.8"/></svg>';
+const TARIK = '<button class="tarik" data-a="laci" aria-expanded="false" aria-label="Naikkan daftar"><i></i></button>';
 const PANAH = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11.5 3L5.5 9l6 6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
 
 /* ---------- simpanan di HP ---------- */
@@ -35,6 +36,7 @@ const fotoTambah = (id, blob) => dbx('readwrite', (s) => s.add({ id, blob }));
 const fotoHapus = (k) => dbx('readwrite', (s) => s.delete(k));
 
 /* ---------- data ---------- */
+/* dipakai lembar bawah */
 let D = [], pilihan = null, wil = 'Semua', memuat = true;
 const cari = (id) => D.find((d) => d.id === id);
 const beres = (d) => !!d.selesai;
@@ -103,15 +105,72 @@ function gambarPeta() {
 map.on('zoomend', () => { gambarPeta(); if (app.dataset.view === 'peta' && $('#panelPeta')) layarPeta(true); });
 map.on('click', () => { if (app.dataset.view === 'peta' && pilihan) { pilihan = null; gambarPeta(); layarPeta(true); } });
 const geser = () => !tenang.matches;
+/* ---------- lembar bawah di HP: tiga posisi seperti Google Maps ---------- */
+const BERLEMBAR = ['peta', 'rute', 'rekap'], URUT = ['penuh', 'tengah', 'bawah'];
+const laci = { pos: 'bawah', y: 0 };
+const pakaiLaci = () => !besar.matches && BERLEMBAR.includes(app.dataset.view) && !!$('#isi > .panel');
+let petaDigeser = false;
+map.on('dragstart', () => { petaDigeser = true; });
+function tinggiLaci() {
+  const h = app.clientHeight, pn = $('#isi > .panel'), pc = pn.querySelector('.puncak');
+  const bawah = h - (pc.offsetTop + pc.offsetHeight + bar.offsetHeight + 26), penuh = 66 + (parseFloat(getComputedStyle(pn).getPropertyValue('--aman')) || 0);
+  return { penuh, tengah: Math.max(penuh + 60, Math.min(h * .5, bawah - 70)), bawah };
+}
+function taruhLaci(pos, halus = true) {
+  if (!pakaiLaci()) { isi.style.removeProperty('--sy'); app.removeAttribute('data-laci'); return; }
+  const pn = $('#isi > .panel'); laci.pos = pos; laci.y = tinggiLaci()[pos];
+  pn.classList.toggle('langsung', !halus); isi.style.setProperty('--sy', laci.y + 'px'); app.dataset.laci = pos;
+  const t = pn.querySelector('.tarik'); t.setAttribute('aria-expanded', pos === 'penuh'); t.setAttribute('aria-label', pos === 'penuh' ? 'Turunkan daftar' : 'Naikkan daftar');
+  if (pos !== 'penuh') pn.querySelector('.gulir,.daftar').scrollTop = laci.gulir || 0;
+}
+function geserLaci(pos) {
+  if (!pakaiLaci()) return; const lama = laci.pos; taruhLaci(pos);
+  if (lama !== pos && pos !== 'penuh' && !petaDigeser && app.dataset.view !== 'peta') pasRute(true);
+}
+const atasPanel = () => pakaiLaci() ? (laci.pos === 'penuh' ? tinggiLaci().tengah : laci.y) : $('#isi > .panel') ? $('#isi > .panel').offsetTop : map.getSize().y - 100;
+/* kerangka aplikasi tidak boleh ikut tergulung saat fokus pindah */
+for (const el of [app, isi]) el.addEventListener('scroll', () => { el.scrollTop = 0; });
+let tarikan = null, habisSeret = false;
+function mulaiTarik(x, y, el) {
+  const pn = el.closest('#isi > .panel'); habisSeret = false; if (!pn || !pakaiLaci()) return;
+  tarikan = { x, y, pn, gl: el.closest('.gulir,.daftar'), aktif: false, y0: laci.y, jejak: [[performance.now(), y]] };
+}
+function terusTarik(x, y, e) {
+  const t = tarikan; if (!t) return;
+  if (!t.aktif) {
+    const dx = x - t.x, dy = y - t.y; if (Math.hypot(dx, dy) < 4) return;
+    if (Math.abs(dx) > Math.abs(dy) || (t.gl && laci.pos === 'penuh' && !(dy > 0 && t.gl.scrollTop <= 0))) { tarikan = null; return; }
+    t.aktif = true; t.y = y; t.batas = tinggiLaci(); t.pn.classList.add('langsung'); app.dataset.laci = 'geser';
+  }
+  if (e.cancelable) e.preventDefault();
+  let ny = t.y0 + y - t.y; if (ny < t.batas.penuh) ny = t.batas.penuh; if (ny > t.batas.bawah) ny = t.batas.bawah + (ny - t.batas.bawah) * .3;
+  laci.y = ny; isi.style.setProperty('--sy', ny + 'px'); t.jejak.push([performance.now(), y]); if (t.jejak.length > 5) t.jejak.shift();
+}
+function akhirTarik() {
+  const t = tarikan; tarikan = null; if (!t || !t.aktif) return; habisSeret = true; setTimeout(() => { habisSeret = false; }, 60);
+  const a = t.jejak[0], b = t.jejak[t.jejak.length - 1], v = performance.now() - b[0] > 90 ? 0 : (b[1] - a[1]) / Math.max(1, b[0] - a[0]);
+  let i = URUT.reduce((m, p, k) => Math.abs(t.batas[p] - laci.y) < Math.abs(t.batas[URUT[m]] - laci.y) ? k : m, 0);
+  if (Math.abs(v) > .4) { const arah = URUT.map((p, k) => [k, t.batas[p] - laci.y]).filter(([, j]) => v > 0 ? j > 2 : j < -2); if (arah.length) i = (v > 0 ? arah[0] : arah[arah.length - 1])[0]; }
+  geserLaci(URUT[i]);
+}
+isi.addEventListener('touchstart', (e) => { if (e.touches.length === 1) mulaiTarik(e.touches[0].clientX, e.touches[0].clientY, e.target); }, { passive: true });
+isi.addEventListener('touchmove', (e) => terusTarik(e.touches[0].clientX, e.touches[0].clientY, e), { passive: false });
+isi.addEventListener('touchend', akhirTarik); isi.addEventListener('touchcancel', akhirTarik);
+isi.addEventListener('mousedown', (e) => { if (!e.button) mulaiTarik(e.clientX, e.clientY, e.target); });
+addEventListener('mousemove', (e) => { if (tarikan) terusTarik(e.clientX, e.clientY, e); }); addEventListener('mouseup', akhirTarik);
+isi.addEventListener('click', (e) => { if (habisSeret) { e.stopPropagation(); e.preventDefault(); } }, true);
+/* pindah dengan keyboard ke isi daftar: naikkan supaya kelihatan */
+isi.addEventListener('focusin', (e) => { if (pakaiLaci() && laci.pos !== 'penuh' && e.target.closest('.gulir,.daftar') && e.target.matches(':focus-visible')) taruhLaci('penuh'); });
+
 /* pusatkan titik di bagian peta yang tidak tertutup panel */
 function lihat(t, z) {
-  const u = map.getSize(), pn = $('.panel'), geserX = besar.matches ? (isi.offsetLeft + isi.offsetWidth) / 2 : 0, geserY = besar.matches ? 30 : pn ? (u.y - pn.offsetTop) / 2 - 30 : 0;
+  const u = map.getSize(), geserX = besar.matches ? (isi.offsetLeft + isi.offsetWidth) / 2 : 0, geserY = besar.matches ? 30 : (u.y - atasPanel()) / 2 - 30;
   map.setView(map.unproject(map.project(t, z).add([-geserX, geserY]), z), z, { animate: geser() });
 }
 function ruang(kiri = 60, kanan = 60) {
-  const w = map.getSize(), pn = $('.panel');
+  const w = map.getSize();
   if (besar.matches) return { paddingTopLeft: [isi.offsetLeft + isi.offsetWidth + 80, 70], paddingBottomRight: [kanan + 50, 130] };
-  return { paddingTopLeft: [kiri, 84], paddingBottomRight: [kanan, pn ? w.y - pn.offsetTop + 34 : 120] };
+  return { paddingTopLeft: [kiri, 84], paddingBottomRight: [kanan, w.y - atasPanel() + 34] };
 }
 function muatDapur(ds, animate = true) {
   if (!ds.length) { map.setView([-3.1, 115.05], 9, { animate: false }); return; }
@@ -161,6 +220,7 @@ async function hitungRute(ds) {
     if (['rute', 'rekap'].includes(app.dataset.view)) tampil();
   } catch (e) { /* tetap pakai perkiraan */ } finally { clearTimeout(t); }
 }
+function pasRute(halus) { if (pasRute.batas) map.fitBounds(pasRute.batas, { ...(besar.matches ? ruang(0, 120) : ruang(34, 116)), maxZoom: 14, animate: halus && geser() }); }
 function gambarRute(jalan) {
   lapis.clearLayers(); cancelAnimationFrame(mobilRAF);
   const r = S.rute; if (!r) return;
@@ -170,9 +230,13 @@ function gambarRute(jalan) {
   L.marker([S.set.lat, S.set.lng], { icon: ikon('saya', '', 18), interactive: false, keyboard: false }).addTo(lapis);
   const ds = r.ids.map(cari).filter(Boolean), kini = ds.find((d) => !beres(d));
   ds.forEach((d, i) => L.marker(titik(d), { title: d.nama, icon: ikon('halte' + (beres(d) ? ' sudah' : d === kini ? ' kini' : ''), beres(d) ? CENTANG : i + 1, 30) }).on('click', () => pergi('dapur/' + d.id)).addTo(lapis));
-  if (besar.matches) ds.forEach((d) => L.marker(titik(d), { interactive: false, keyboard: false, icon: ikon('namahalte', `<span class="tag">${esc(d.nama)}</span>`) }).addTo(lapis));
-  const w = map.getSize().x;
-  map.fitBounds(utama.getBounds().extend([S.set.lat, S.set.lng]), { ...(besar.matches ? ruang(0, 120) : { ...ruang(w * .46, 32), paddingTopLeft: [w * .46, 40] }), maxZoom: 14, animate: false });
+  if (saya) L.marker([saya.lat, saya.lng], { icon: ikon('saya', '', 20), interactive: false, keyboard: false }).addTo(lapis);
+  pasRute.batas = utama.getBounds().extend([S.set.lat, S.set.lng]); pasRute(false);
+  const ada = []; /* nama yang bertabrakan tidak ditulis */
+  for (const d of [kini, ...ds].filter((x, i, l) => x && l.indexOf(x) === i)) {
+    const p = map.latLngToLayerPoint(titik(d)); if (ada.some((q) => Math.abs(q.x - p.x) < 130 && Math.abs(q.y - p.y) < 24)) continue; ada.push(p);
+    L.marker(titik(d), { interactive: false, keyboard: false, icon: ikon('namahalte', `<span class="tag">${esc(d.nama)}</span>`) }).addTo(lapis);
+  }
   if (!jalan || tenang.matches || r.garis.length < 2) return;
   const m = L.marker(r.garis[0], { icon: ikon('mobil', '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16v-4l3-1 3-4h7l4 4 3 1v4z" fill="#d7263d"/><path d="M9 8.500h2.500V11H7.200zM13 8.500h1.600L17 11h-4z" fill="#d9ecff"/><circle cx="7" cy="16.500" r="2.300" fill="#16201b"/><circle cx="17" cy="16.500" r="2.300" fill="#16201b"/></svg>', 34), interactive: false, keyboard: false, zIndexOffset: 900 }).addTo(lapis);
   const pt = r.garis.map(([lat, lng]) => ({ lat, lng })), kum = [0];
@@ -222,10 +286,10 @@ bar.addEventListener('pointerup', lepas); bar.addEventListener('pointercancel', 
 bar.addEventListener('click', (e) => { if (baruGeser) { e.stopPropagation(); baruGeser = false; } }, true);
 
 function pasang(view, html) {
-  if (app.dataset.view !== view) app.classList.remove('luas');
+  if (app.dataset.view !== view) { laci.pos = view === 'peta' ? 'bawah' : 'tengah'; petaDigeser = false; } laci.gulir = 0;
   app.dataset.view = view; isi.innerHTML = html; segarkanBar();
   map.invalidateSize({ animate: false });
-  const bebas = view === 'peta' || besar.matches;
+  const bebas = BERLEMBAR.includes(view) || besar.matches;
   for (const k of ['dragging', 'touchZoom', 'doubleClickZoom', 'scrollWheelZoom', 'keyboard']) map[k] && map[k][bebas ? 'enable' : 'disable']();
   if (view !== 'rute') cancelAnimationFrame(mobilRAF);
 }
@@ -246,20 +310,19 @@ function layarPeta(cukupPanel) {
   const aktif = S.rute && S.rute.ids.some((i) => cari(i) && !beres(cari(i)));
   const gulung = $('.chips')?.scrollLeft || 0;
   const info = s ? [s.nama, `${esc(s.wilayah)}, ${beres(s) ? 'sudah selesai' : ketTitik(s)}`]
-    : !D.length ? [memuat ? 'Memuat data dapur' : 'Data dapur belum ada', memuat ? 'Mengambil dari Data SPPG' : 'Cek internet, lalu buka ulang'] : [n ? n + ' dapur menunggu' + (wil === 'Semua' ? '' : ' di ' + wil) : 'Semua dapur sudah selesai', map.getZoom() < 11 ? (besar.matches ? 'Klik' : 'Ketuk') + ' wilayah untuk melihat dapurnya' : 'Pin putus-putus: titik masih perkiraan'];
-  const panel = `<div class="chips">${['Semua', ...wilAda()].map((w) => `<button class="chip" data-a="wil" data-v="${w}" aria-pressed="${w === wil}">${w}</button>`).join('')}</div>
-    <div class="info"><b>${esc(info[0])}</b><span>${info[1]}</span></div>
-    <div class="daftar">${D.filter((d) => wil === 'Semua' || d.wilayah === wil).sort((a, b) => beres(a) - beres(b)).map((d) => `<button class="baris" data-a="sorot" data-v="${esc(d.id)}" aria-pressed="${d.id === pilihan}"><i class="bulat ${beres(d) ? 'sudah' : titik(d).pasti ? '' : 'kira'}">${beres(d) ? CENTANG : ''}</i><div><b>${esc(d.nama)}</b><span class="kecil">${esc(d.wilayah)}, ${beres(d) ? 'selesai' : esc(d.ket)}</span></div></button>`).join('')}</div>
-    <div class="dua">${s ? `<button class="btn" data-a="buka" data-v="${esc(s.id)}">Buka detail dapur</button>`
-      : (aktif ? '<button class="btn garis" data-a="ke" data-v="wilayah">Rute baru</button><button class="btn" data-a="ke" data-v="rute">Lanjutkan rute</button>'
-        : `<button class="btn" data-a="ke" data-v="wilayah" ${menunggu().length ? '' : 'disabled'}>Susun rute kunjungan</button>`)}</div>`;
+    : !D.length ? [memuat ? 'Memuat data dapur' : 'Data dapur belum ada', memuat ? 'Mengambil dari Data SPPG' : 'Cek internet, lalu buka ulang'] : [n ? n + ' dapur menunggu' + (wil === 'Semua' ? '' : ' di ' + wil) : 'Semua dapur sudah selesai', map.getZoom() < 11 ? besar.matches ? 'Klik wilayah untuk melihat dapurnya' : 'Ketuk wilayah di peta' : 'Pin putus-putus: titik masih perkiraan'];
+  const panel = `${TARIK}<div class="puncak"><div class="info"><b>${esc(info[0])}</b><span>${info[1]}</span></div><div class="dua">${s ? `<button class="btn" data-a="buka" data-v="${esc(s.id)}">Buka<span class="pj"> detail dapur</span></button>`
+      : (aktif ? '<button class="btn garis pj" data-a="ke" data-v="wilayah">Rute baru</button><button class="btn" data-a="ke" data-v="rute">Lanjutkan<span class="pj"> rute</span></button>'
+        : `<button class="btn" data-a="ke" data-v="wilayah" ${menunggu().length ? '' : 'disabled'}>Susun rute<span class="pj"> kunjungan</span></button>`)}</div><div class="chips">${['Semua', ...wilAda()].map((w) => `<button class="chip" data-a="wil" data-v="${w}" aria-pressed="${w === wil}">${w}</button>`).join('')}</div></div>
+    <div class="daftar">${D.filter((d) => wil === 'Semua' || d.wilayah === wil).sort((a, b) => beres(a) - beres(b)).map((d) => `<button class="baris" data-a="sorot" data-v="${esc(d.id)}" aria-pressed="${d.id === pilihan}"><i class="bulat ${beres(d) ? 'sudah' : titik(d).pasti ? '' : 'kira'}">${beres(d) ? CENTANG : ''}</i><div><b>${esc(d.nama)}</b><span class="kecil">${esc(d.wilayah)}, ${beres(d) ? 'selesai' : esc(d.ket)}</span></div></button>`).join('')}</div>`;
   const gd = $('.daftar')?.scrollTop || 0;
-  if (cukupPanel && $('#panelPeta')) { $('#panelPeta').innerHTML = panel; $('.chips').scrollLeft = gulung; $('.daftar').scrollTop = gd; return; }
+  if (cukupPanel && $('#panelPeta')) { $('#panelPeta').innerHTML = panel; $('.chips').scrollLeft = gulung; $('.daftar').scrollTop = laci.gulir = gd; if (pakaiLaci()) taruhLaci(laci.pos); return; }
   pasang('peta', `<div class="atas"><h1>Peta dapur</h1><span class="contoh" id="keadaan">${SUMBER.info}</span></div>
     <div class="kosong"></div>
     <div class="alat"><button class="ikon" data-a="lokasi" aria-label="Lokasi saya"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.500" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
     <div class="grup"><button class="ikon" data-a="zin" aria-label="Perbesar peta"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14" stroke="currentColor" stroke-width="2.6"/></svg></button><button class="ikon" data-a="zout" aria-label="Perkecil peta"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14" stroke="currentColor" stroke-width="2.6"/></svg></button></div></div>
     <div class="panel" id="panelPeta">${panel}</div>`);
+  taruhLaci(laci.pos, false);
 }
 
 function layarWilayah() {
@@ -287,6 +350,7 @@ const kmTeks = (k) => (k < 10 ? k.toFixed(1).replace('.', ',') : Math.round(k)) 
 const linkMaps = (d) => { const t = titik(d); return t.pasti ? `https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=${t.lat},${t.lng}` : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(d.nama + ', ' + d.alamat); };
 const KIRIM = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L3 10.500l7.500 3L13.500 21z" fill="currentColor"/></svg>';
 const RUMAH = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>';
+const ALAT = '<div class="alat"><button class="ikon" data-a="seluruh" aria-label="Lihat seluruh rute"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="ikon" data-a="lokasi" aria-label="Lokasi saya"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.500" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></div>';
 const namaRute = () => { const w = [...new Set(S.rute.ids.map((i) => cari(i)?.wilayah).filter(Boolean))]; return w.length > 3 ? w.length + ' wilayah' : w.length > 1 ? w.slice(0, -1).join(', ') + ' dan ' + w[w.length - 1] : w[0] || ''; };
 const dsRute = () => S.rute.ids.map(cari).filter(Boolean);
 
@@ -294,15 +358,19 @@ function layarRute() {
   const ds = dsRute(), n = ds.filter(beres).length, kini = ds.find((d) => !beres(d)), nm = namaRute();
   pasang('rute', `<div class="judul ${nm.length > 24 ? 'pendek' : ''}"><button class="balik" data-a="ke" data-v="wilayah">${PANAH}Ganti wilayah</button><h1>${esc(nm)}</h1>
       <div class="angka"><b>${Math.round(S.rute.km)} km</b><span>pulang pergi${S.rute.kira ? ', perkiraan' : ''}</span></div><div class="angka"><b>${rp(bensin(S.rute.km))}</b><span>perkiraan bensin</span></div></div>
-    <div class="panel isi2"><button class="tarik" data-a="luas" aria-expanded="${app.classList.contains('luas')}" aria-label="Perbesar daftar"><i></i></button>
+    <div class="kosong"></div>${ALAT}
+    <div class="panel isi2">${TARIK}<div class="puncak">
+      <div class="lanjutan">${kini ? `<div><b>${esc(kini.nama)}</b><span>Berikutnya, ${kmTeks(S.rute.legs[ds.indexOf(kini)])}</span></div><button class="btn" data-a="buka" data-v="${esc(kini.id)}">Buka</button><a class="btn bulatb" href="${esc(linkMaps(kini))}" target="_blank" rel="noopener" aria-label="Buka ${esc(kini.nama)} di Google Maps">${KIRIM}</a>` : '<div><b>Semua selesai</b><span>Rute ini sudah beres</span></div><button class="btn" data-a="ke" data-v="rekap">Lihat rekap</button>'}</div></div>
+      <p class="ringkas"><b>${Math.round(S.rute.km)} km</b> ${S.rute.kira ? '(perkiraan)' : 'pulang pergi'}, bensin <b>${rp(bensin(S.rute.km))}</b></p>
       <div class="maju"><div class="ruas">${ds.map((d) => `<i class="${beres(d) ? 'sudah' : d === kini ? 'kini' : ''}"></i>`).join('')}</div>${n} dari ${ds.length} selesai</div>
       <div class="gulir jalur"><div class="ujung awal"><span class="no">${RUMAH}</span><b>Berangkat dari ${esc(S.set.ns === 'Banjarbaru' ? 'Banjarbaru' : 'titik awal')}</b></div>
       ${ds.map((d, i) => { const km = kmTeks(S.rute.legs[i]), b = beres(d); return `<div class="halt ${b ? 'sudah' : d === kini ? 'kini' : ''}" style="animation-delay:${i * 70}ms"><span class="no ${b ? 'sudah' : d === kini ? 'kini' : ''}">${b ? CENTANG : i + 1}</span>
-        ${d === kini ? `<div class="hk"><small>Tujuan berikutnya, ${km}</small><b>${esc(d.nama)}</b><span>${esc(d.ket)}</span><span>${esc(d.alamat || 'Alamat belum diisi')}</span><div class="dua"><button class="btn" data-a="buka" data-v="${esc(d.id)}">Buka kunjungan</button><a class="btn bulatb" href="${esc(linkMaps(d))}" target="_blank" rel="noopener" aria-label="Buka ${esc(d.nama)} di Google Maps">${KIRIM}</a></div></div>`
+        ${d === kini ? `<div class="hk" data-a="buka" data-v="${esc(d.id)}"><small>Tujuan berikutnya, ${km}</small><b>${esc(d.nama)}</b><span>${esc(d.ket)}</span><span class="almt">${esc(d.alamat || 'Alamat belum diisi')}</span><div class="dua"><button class="btn" data-a="buka" data-v="${esc(d.id)}">Buka kunjungan</button><a class="btn bulatb" href="${esc(linkMaps(d))}" target="_blank" rel="noopener" aria-label="Buka ${esc(d.nama)} di Google Maps">${KIRIM}</a></div></div>`
           : `<button class="hk" data-a="buka" data-v="${esc(d.id)}"><span class="isiht"><b>${esc(d.nama)}</b><span>${b ? 'Selesai ' + kapan(d) + (perluLapor(d) ? ', belum dilaporkan' : '') : esc(d.ket)}</span></span><em>${km}</em></button>`}</div>`; }).join('')}
       <div class="ujung akhir"><span class="no">${RUMAH}</span><b>Pulang</b><em>${kmTeks(S.rute.legs[ds.length] || 0)}</em></div></div>
-      ${kini ? '' : '<div class="dua"><button class="btn" data-a="ke" data-v="rekap">Lihat rekap</button></div>'}</div>`);
-  const gl = $('.jalur'), hk = $('.halt.kini'); if (hk && n) gl.scrollTop = hk.offsetTop - 34;
+      ${kini ? '' : '<div class="dua akhirb"><button class="btn" data-a="ke" data-v="rekap">Lihat rekap</button></div>'}</div>`);
+  const gl = $('.jalur'), hk = $('.halt.kini'); laci.gulir = hk && n ? hk.offsetTop - 34 : 0; gl.scrollTop = laci.gulir;
+  taruhLaci(laci.pos, false);
   gambarRute(true);
 }
 
@@ -398,12 +466,13 @@ function layarRekap() {
   const kmAcak = S.rute.km * acak / rapi, hemat = Math.round(kmAcak - S.rute.km), sisa = wilAda().map((w) => [w, menunggu(w).length]).filter((x) => x[1]), tot = sisa.reduce((a, x) => a + x[1], 0);
   const belum = ds.filter((d) => perluLapor(d));
   pasang('rekap', `<div class="judul"><button class="balik" data-a="ke" data-v="rute">${PANAH}Lihat rute</button><h1>${n} dapur beres</h1><div class="angka"><b>${Math.round(S.rute.km)} km</b><span>jarak rute</span></div><div class="angka"><b>${rp(bensin(S.rute.km))}</b><span>perkiraan bensin</span></div></div>
-    <div class="panel isi2"><div class="gulir" style="display:flex;flex-direction:column;gap:18px">
+    <div class="kosong"></div>${ALAT}
+    <div class="panel isi2">${TARIK}<div class="puncak"><div class="lanjutan"><div><b>${Math.round(S.rute.km)} km</b><span>Bensin ${rp(bensin(S.rute.km))}</span></div><button class="btn wa" data-a="kirimrekap">Kirim rekap WA</button></div></div><div class="gulir" style="display:flex;flex-direction:column;gap:18px">
       ${belum.length ? `<button class="baris" style="border:0;background:#fff3c4;border-radius:14px;padding:8px 14px;flex:none" data-a="buka" data-v="${esc(belum[0].id)}"><div><b>${belum.length} laporan belum dikirim</b><span class="kecil">Buka ${esc(belum[0].nama)}</span></div></button>` : ''}
       ${hemat > 0 ? `<div><h2>Rute diurutkan, hemat sekitar ${hemat} km</h2><div class="banding"><span>Diurutkan</span><b>${Math.round(S.rute.km)} km</b></div><div class="batang" style="width:${S.rute.km / kmAcak * 100}%;background:#006341"></div><div class="banding"><span>Mengikuti urutan daftar</span><b>${Math.round(kmAcak)} km</b></div><div class="batang" style="background:#b4beb8"></div></div>` : ''}
       <div><h2>${tot ? tot + ' dapur masih menunggu' : 'Semua dapur sudah selesai'}</h2><div class="sisa">${sisa.map(([w, x]) => `<div><span>${w}</span><b>${x}</b></div>`).join('')}</div></div></div>
-      <div class="dua"><button class="btn garis" data-a="ke" data-v="peta">Ke peta</button><button class="btn wa" style="flex:1.5" data-a="kirimrekap">Kirim rekap WA</button></div></div>`);
-  gambarRute(false);
+      <div class="dua akhirb"><button class="btn garis" data-a="ke" data-v="peta">Ke peta</button><button class="btn wa" style="flex:1.5" data-a="kirimrekap">Kirim rekap WA</button></div></div>`);
+  taruhLaci(laci.pos, false); gambarRute(false);
 }
 function teksRekap() {
   const ds = dsRute(), b = ds.filter(beres), s = ds.filter((d) => !beres(d));
@@ -447,13 +516,14 @@ const AKSI = {
     if (v === 'rekap' && !S.rute) { pesan('Susun rute dulu, rekapnya muncul di sini'); return; }
     pergi(v);
   },
-  luas() { const x = app.classList.toggle('luas'); $('.tarik').setAttribute('aria-expanded', x); $('.tarik').setAttribute('aria-label', x ? 'Kecilkan daftar' : 'Perbesar daftar'); },
+  laci() { geserLaci(laci.pos === 'penuh' ? 'tengah' : URUT[URUT.indexOf(laci.pos) - 1]); },
+  seluruh() { petaDigeser = false; pasRute(true); },
   ke: (v) => pergi(v),
   buka: (v) => pergi('dapur/' + v),
-  sorot(v) { pilihan = pilihan === v ? null : v; if (pilihan) lihat(titik(cari(v)), Math.max(13, map.getZoom())); gambarPeta(); layarPeta(true); },
+  sorot(v) { if (pakaiLaci()) taruhLaci('bawah'); pilihan = pilihan === v ? null : v; if (pilihan) lihat(titik(cari(v)), Math.max(13, map.getZoom())); gambarPeta(); layarPeta(true); },
   zin: () => map.zoomIn(1), zout: () => map.zoomOut(1),
-  wil: (v) => { wil = v; pilihan = null; muatDapur(v === 'Semua' ? D : D.filter((d) => d.wilayah === v)); gambarPeta(); layarPeta(true); },
-  async lokasi() { pesan('Mencari lokasi...'); saya = await gps(); if (app.dataset.view !== 'peta') return; lihat(saya, 13); gambarPeta(); pesan('Ini lokasimu sekarang'); },
+  wil: (v) => { wil = v; pilihan = null; if (pakaiLaci() && laci.pos === 'penuh') taruhLaci('tengah'); muatDapur(v === 'Semua' ? D : D.filter((d) => d.wilayah === v)); gambarPeta(); layarPeta(true); },
+  async lokasi() { pesan('Mencari lokasi...'); saya = await gps(); const v = app.dataset.view; if (!BERLEMBAR.includes(v)) return; if (v === 'peta') { lihat(saya, 13); gambarPeta(); } else { gambarRute(v === 'rute'); petaDigeser = true; lihat(saya, 14); } pesan('Ini lokasimu sekarang'); },
   pilih: (v) => { S.pilih = S.pilih.includes(v) ? S.pilih.filter((x) => x !== v) : [...S.pilih, v]; simpan(); layarWilayah(); },
   susun() {
     const ds = D.filter((d) => S.pilih.includes(d.wilayah) && !beres(d)); if (!ds.length) return;
@@ -505,10 +575,6 @@ const AKSI = {
   reset() { bukaLembar('<h1 style="font-size:26px">Hapus semua catatan?</h1><p>Rute, checklist, catatan, dan foto di perangkat ini hilang dan tidak bisa dikembalikan. Isi Data SPPG tidak berubah, dan nomor Ayah tetap tersimpan.</p><div class="dua"><button class="btn garis" data-a="tutup">Tidak jadi</button><button class="btn" data-a="resetya">Hapus</button></div>'); },
   async resetya() { S = { ...structuredClone(AWAL), set: S.set }; simpan(); wil = 'Semua'; pilihan = null; await dbx('readwrite', (s) => s.clear()).catch(() => {}); tutupLembar(); pergi('peta'); pesan('Semua catatan dihapus'); }
 };
-/* geser pegangan daftar ke atas atau ke bawah */
-let y0 = null;
-isi.addEventListener('pointerdown', (e) => { y0 = e.target.closest('.tarik') ? e.clientY : null; });
-addEventListener('pointerup', (e) => { if (y0 === null) return; const d = e.clientY - y0; y0 = null; if (Math.abs(d) > 24 && (d < 0) !== app.classList.contains('luas')) AKSI.luas(); });
 app.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
   try { await AKSI[b.dataset.a](b.dataset.v); } catch (x) { pesan(x.message || 'Ada yang gagal, coba lagi'); }
@@ -543,5 +609,5 @@ layarPeta(false); map.setView([-3.1, 115.05], 9, { animate: false });
 SUMBER.mulai(dataMasuk, (t) => { memuat = false; pesan(t); if (!D.length && app.dataset.view === 'peta') layarPeta(true); });
 let lebar;
 besar.addEventListener('change', () => { if (!lembar.hidden) return; tampil.sudah = false; tampil(); });
-addEventListener('resize', () => { clearTimeout(lebar); lebar = setTimeout(() => { map.invalidateSize({ animate: false }); taruhLensa(); if (['rute', 'rekap'].includes(app.dataset.view)) gambarRute(app.dataset.view === 'rute'); }, 200); });
+addEventListener('resize', () => { clearTimeout(lebar); lebar = setTimeout(() => { map.invalidateSize({ animate: false }); taruhLensa(); taruhLaci(laci.pos, false); if (['rute', 'rekap'].includes(app.dataset.view)) gambarRute(app.dataset.view === 'rute'); }, 200); });
 if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js');

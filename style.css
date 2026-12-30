@@ -14,7 +14,7 @@ button{cursor:pointer;color:inherit}
 :focus-visible{outline:3px solid #1f7fe8;outline-offset:2px}
 [hidden]{display:none!important}
 
-#app{position:relative;height:100%;max-width:480px;margin:0 auto;overflow:hidden;background:#1d3a1c}
+#app{position:relative;height:100%;max-width:480px;margin:0 auto;overflow:hidden;overflow:clip;background:#1d3a1c}
 #map{position:absolute;left:0;right:0;top:0;height:var(--mh);background:#1d3a1c;z-index:0}
 #teduh{position:absolute;left:0;right:0;top:0;height:var(--mh);pointer-events:none;z-index:1;background:linear-gradient(#0c1a10cc 0,#0c1a1000 110px)}
 #isi{position:absolute;inset:0;z-index:2;pointer-events:none;display:flex;flex-direction:column}
@@ -185,7 +185,7 @@ textarea{resize:vertical;min-height:84px}
 #app .panel,#app .wadah{background:var(--kaca);-webkit-backdrop-filter:var(--buram);backdrop-filter:var(--buram);box-shadow:0 14px 38px rgba(0,30,18,.38),var(--pantul);color:var(--tinta);border-radius:30px}
 #isi>.panel{margin:0 10px calc(var(--bar) + 20px + var(--sb));padding:16px}
 .info span,.kecil{color:var(--redup)}
-#app[data-view=rute] #teduh,#app[data-view=rekap] #teduh{height:50%;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+#app[data-view=rute] #teduh,#app[data-view=rekap] #teduh{background:none}
 #app[data-view=dapur] #teduh{background:linear-gradient(#0c1a10b3 0,#0c1a1000 96px,#0c1a10d0 225px,#0c1a1000 300px)}
 #app[data-view=atur] #teduh{background:none}
 .btn{border-radius:999px;background:linear-gradient(165deg,#ffdc62,#fbbf12);box-shadow:0 5px 16px rgba(120,80,0,.28),inset 1.5px 1.5px 1px rgba(255,255,255,.85),inset -1px -1px 1px rgba(255,255,255,.45);transition:transform .45s cubic-bezier(.3,1.9,.5,1),filter .2s}
@@ -226,7 +226,6 @@ background:radial-gradient(150px 90px at 9% 100%,rgba(111,224,166,.75),transpare
 /* daftar rute berbentuk jalan */
 .judul{height:37%;transition:height .4s cubic-bezier(.2,.8,.2,1)}
 #isi>.isi2{padding-top:6px;gap:10px}
-.luas .judul{height:calc(62px + var(--st))}
 .tarik{flex:none;align-self:center;width:120px;height:24px;margin-bottom:-6px;padding:0;border:0;background:none;display:grid;place-items:center;touch-action:none}
 .tarik i{width:44px;height:5px;border-radius:3px;background:rgba(11,47,34,.45)}
 .ruas{flex:1;display:flex;gap:4px}
@@ -260,7 +259,6 @@ div.hk .bulatb{padding:0}
 .bulatb{flex:none;width:52px;padding:0;background:linear-gradient(165deg,#0a8558,#005638);color:#fff}
 .baris{border-color:rgba(11,47,34,.14)}
 .sisa div{border-color:rgba(11,47,34,.16)}
-#app[data-view=rekap] .judul{height:36%}
 #isi .panel.isi2>.gulir:first-child{margin-top:12px}
 
 /* kunjungan */
@@ -284,6 +282,55 @@ button.hk:hover{background:rgba(255,255,255,.9)}
 #bar button:not([aria-current]):hover{background:rgba(255,255,255,.4)}
 .pilih:not(:disabled):hover b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
 }
+
+/* ---------- HP: peta penuh, daftar di lembar yang bisa ditarik ---------- */
+.lanjutan,.ringkas{display:none}
+@media (max-width:767.9px){
+#isi>.panel:has(.puncak){--aman:var(--st);position:absolute;left:0;right:0;top:0;height:calc(100% - 66px - var(--st));margin:0;padding:0 16px;gap:10px;border-radius:28px 28px 0 0;transform:translateY(var(--sy,60%));transition:transform .42s cubic-bezier(.2,.9,.25,1);animation:none;touch-action:none;will-change:transform}
+#isi>.panel.langsung{transition:none}
+.tarik{width:100%;height:26px;margin:0 0 -8px}
+.tarik i{width:48px}
+.puncak{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;align-items:center}
+.puncak .chips{grid-column:1/-1;touch-action:pan-x}
+.puncak .info{min-height:44px;padding:0 4px}
+.puncak .btn{min-height:46px;padding:3px 18px 0;font-size:16px;white-space:nowrap}
+.pj,.akhirb{display:none!important}
+.lanjutan{grid-column:1/-1;display:flex;align-items:center;gap:10px;min-height:52px}
+.lanjutan>div{flex:1;padding-left:4px}
+.lanjutan b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:19px;line-height:23px;font-weight:800}
+.lanjutan span{font-size:15px;line-height:19px;color:var(--redup)}
+.lanjutan .btn{flex:none}
+.lanjutan .bulatb{width:46px;padding:0}
+.ringkas{display:block;padding:0 4px;font-size:15px;line-height:20px;color:var(--redup)}
+.ringkas b{color:var(--tinta)}
+#isi>.panel .gulir,#isi>.panel .daftar{display:block;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:none;touch-action:none;margin:0 -16px;padding:4px 16px calc(var(--bar) + 40px + var(--sb))!important;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 10px);mask-image:linear-gradient(transparent,#000 10px)}
+#isi>.panel .daftar::-webkit-scrollbar,#isi>.panel .gulir::-webkit-scrollbar{display:none}
+[data-laci=penuh] #isi>.panel .gulir,[data-laci=penuh] #isi>.panel .daftar{touch-action:pan-y}
+[data-view=rekap] #isi>.panel .gulir>*+*{margin-top:18px}
+.daftar .baris{border-color:rgba(11,47,34,.12);animation:none;min-height:62px}
+div.hk{cursor:pointer;padding:11px 16px 9px}
+div.hk b{font-size:18px;line-height:23px}
+div.hk .dua,div.hk .almt{display:none}
+/* judul kecil melayang */
+[data-view=rute] .judul,[data-view=rekap] .judul{height:auto;flex-direction:row;align-items:center;gap:10px;padding:calc(10px + var(--st)) 12px 0}
+.judul .balik{flex:none;width:46px;height:46px;padding:0;justify-content:center;border-radius:50%;font-size:0;gap:0;color:var(--tinta)}
+.judul h1,.judul.pendek h1{max-width:calc(100% - 56px);padding:12px 18px 9px;border-radius:23px;font-size:18px;line-height:23px;color:var(--tinta)}
+.judul .balik,.judul h1{background:rgba(247,254,250,.82);-webkit-backdrop-filter:var(--buram);backdrop-filter:var(--buram);box-shadow:0 6px 18px rgba(0,30,18,.32),var(--pantul)}
+.judul .angka{display:none}
+/* tombol peta ikut naik turun bersama lembar */
+.alat{position:absolute;right:12px;top:0;margin:0;transform:translateY(calc(var(--sy,60%) - 100% - 12px));transition:transform .42s cubic-bezier(.2,.9,.25,1),opacity .25s}
+#isi>.panel>:not(.tarik):not(.puncak){transition:opacity .25s}
+[data-laci=bawah] #isi>.panel>:not(.tarik):not(.puncak){opacity:0}
+[data-laci] #isi:after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--bar) + 34px + var(--sb));pointer-events:none;background:linear-gradient(rgba(214,230,221,0),rgba(214,230,221,.96) 55%)}
+.alat:has(~.langsung){transition:opacity .25s}
+.alat .grup{display:none}
+[data-laci=penuh] .alat{opacity:0;visibility:hidden}
+#app[data-view=rute] .leaflet-top,#app[data-view=rekap] .leaflet-top{top:calc(64px + var(--st))}
+}
+.bulat{flex:none;width:22px;height:22px;border-radius:50%;background:var(--kuning);border:2px solid var(--gelap);display:flex;align-items:center;justify-content:center}
+.bulat.kira{background:#fff;border-style:dashed}
+.bulat.sudah{background:var(--hijau);border-color:var(--hijau);color:#fff}
+.bulat svg{width:13px}
 
 /* ---------- desktop: panel kaca melayang di atas peta ---------- */
 @media (min-width:768px){
@@ -317,7 +364,10 @@ button.hk:hover{background:rgba(255,255,255,.9)}
 .bulat.sudah{background:var(--hijau);border-color:var(--hijau);color:#fff}
 .bulat svg{width:13px}
 #isi>#atur{padding-top:26px}
-#panelPeta .btn{font-size:17px;padding-inline:8px}
+#panelPeta .btn{font-size:17px;padding-inline:8px;gap:.28em}
+.puncak{display:contents}
+#panelPeta .chips{order:1}#panelPeta .info{order:2}#panelPeta .daftar{order:3}#panelPeta .dua{order:4}
+[data-view=rute] .alat .ikon,[data-view=rekap] .alat .ikon{display:flex}
 .wadah .badan{padding:14px 22px 22px;gap:16px}
 .kaki{padding:14px 22px 22px}
 .papanwrap{padding:14px 16px}
