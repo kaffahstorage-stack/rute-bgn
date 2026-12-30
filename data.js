@@ -138,7 +138,7 @@ const SUMBER_FIREBASE = (() => {
     return { ...d, lat: p ? p.lat : c[0] + acak(d.id, 13), lng: p ? p.lng : c[1] + acak(d.id, 29), pasti: !!d.loc, kasar: !p, selesai: d.status === 'selesai', kerja: 'Pasang PC dan VPN',
       ket: d.status === 'selesai' ? 'Selesai' : LABEL[d.status] + (t ? ', jadwal ' + new Date(y, b - 1, t).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) : '') };
   }
-  const kabari = () => { S0.antre = antre.length; S0.info = antre.length ? antre.length + ' belum terkirim' : hidup ? 'Tersambung' : 'Data tersimpan'; if (daftar) terima(daftar.map(lengkapi), hidup); };
+  const kabari = () => { S0.antre = antre.length; S0.info = antre.length ? antre.length + ' belum terkirim' : !navigator.onLine ? 'Offline' : hidup ? 'Tersambung' : 'Data tersimpan'; if (daftar) terima(daftar.map(lengkapi), hidup); };
 
   /* satu perubahan = satu transaksi: baca yang terbaru, ubah satu SPPG saja */
   function jalankan(a) {
@@ -216,9 +216,9 @@ const SUMBER_FIREBASE = (() => {
           kabari(); kirimAntre(); cariTitik();
         }, (e) => { hidup = false; gagal(e.code === 'permission-denied' ? 'Firebase menolak membaca Data SPPG' : 'Sambungan ke Data SPPG terputus'); kabari(); });
       });
-      addEventListener('online', () => { if (!firebase.auth().currentUser) masuk(); kirimAntre(); });
+      addEventListener('online', () => { if (!firebase.auth().currentUser) masuk(); kabari(); kirimAntre(); });
       setInterval(kirimAntre, 45000);
-      addEventListener('offline', () => { S0.info = 'Tanpa internet'; });
+      addEventListener('offline', kabari);
     },
     ubahStatus: (id, status, progres, t) => tambahAntre({ id, jenis: 'status', nilai: { status, progres }, t }),
     simpanTitik: (id, p) => tambahAntre({ id, jenis: 'titik', nilai: { lat: p.lat, lng: p.lng }, t: Date.now() }),

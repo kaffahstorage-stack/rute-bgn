@@ -292,6 +292,8 @@ button.hk:hover{background:rgba(255,255,255,.9)}
 .riwayat>div+div{margin-top:12px;padding-top:12px;border-top:1px solid rgba(11,47,34,.14)}
 .riwayat b{display:block;font-size:17px;line-height:22px;font-weight:700}
 
+.segar{display:none}.putar svg{animation:putar .8s linear infinite}
+@keyframes putar{to{transform:rotate(360deg)}}
 /* ---------- HP: peta penuh, daftar di lembar yang bisa ditarik ---------- */
 .lanjutan,.ringkas{display:none}
 @media (max-width:767.9px){
@@ -320,6 +322,11 @@ button.hk:hover{background:rgba(255,255,255,.9)}
 div.hk{cursor:pointer;padding:11px 16px 9px}
 div.hk b{font-size:18px;line-height:23px}
 div.hk .dua,div.hk .almt{display:none}
+.atas{padding-right:12px}.atas h1:not(.besarh){font-size:26px;white-space:nowrap;margin-right:auto}
+.atas .contoh{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.segar{display:flex;border-radius:50%;background:rgba(247,254,250,.82);-webkit-backdrop-filter:var(--buram);backdrop-filter:var(--buram);box-shadow:0 6px 18px rgba(0,30,18,.32),var(--pantul)}
+.judul .segar{margin-left:auto}
+#isi .judul h1{max-width:calc(100% - 112px)}
 /* judul kecil melayang */
 [data-view=rute] .judul,[data-view=rekap] .judul{height:auto;flex-direction:row;align-items:center;gap:10px;padding:calc(10px + var(--st)) 12px 0}
 .judul .balik{flex:none;width:46px;height:46px;padding:0;justify-content:center;border-radius:50%;font-size:0;gap:0;color:var(--tinta)}
