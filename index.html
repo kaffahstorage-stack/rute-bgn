@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rute Dapur</title>
+<meta name="theme-color" content="#0c1a10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rute Dapur">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" data-view="peta">
+  <div id="map" aria-label="Peta satelit dapur SPPG"></div>
+  <div id="teduh" aria-hidden="true"></div>
+  <main id="isi"></main>
+  <div id="lembar" hidden></div>
+  <div id="pesan" role="status" aria-live="polite"></div>
+  <input id="foto" type="file" accept="image/*" multiple hidden aria-label="Pilih foto bukti">
+</div>
+<script src="leaflet.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
