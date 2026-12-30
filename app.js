@@ -56,7 +56,8 @@ function pesan(t) { const p = $('#pesan'); p.textContent = t; p.classList.add('a
 const map = L.map('map', { zoomControl: false, attributionControl: false, zoomSnap: .25, minZoom: 7, maxZoom: 19, maxBounds: [[-8, 109], [2, 121]] }).setView([-3.1, 115], 9);
 L.control.attribution({ position: 'topright', prefix: false }).addTo(map);
 /* gambar cadangan kalau tidak ada internet */
-L.imageOverlay('peta.webp', [[-4.387, 114.45], [-2.05, 115.53]], { alt: '' }).addTo(map);
+map.createPane('cadangan').style.zIndex = 100; /* di bawah citra satelit */
+L.imageOverlay('peta.webp', [[-4.387, 114.45], [-2.05, 115.53]], { alt: '', pane: 'cadangan' }).addTo(map);
 L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxNativeZoom: 17, maxZoom: 19, attribution: 'Citra: Esri, Maxar' }).addTo(map);
 L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', { maxNativeZoom: 17, maxZoom: 19, opacity: .7 }).addTo(map);
 const lapis = L.layerGroup().addTo(map);
