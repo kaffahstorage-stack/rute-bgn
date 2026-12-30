@@ -400,6 +400,7 @@ async function layarDapur(d) {
       <div class="kartu titik lurus"><div><b>${t.pasti ? 'Titik sudah pasti' : d.kasar ? 'Titik belum diketahui' : 'Titik masih perkiraan'}</b><span class="kecil">${v.titik ? 'Disimpan dari GPS, akurasi ' + Math.round(v.titik.akurasi) + ' m' : t.pasti ? 'Kurang tepat? Simpan ulang' : 'Sudah di lokasi?'}</span></div><button class="sm" data-a="titik">${t.pasti ? 'Simpan ulang' : 'Simpan titik'}</button></div>
       <div class="kartu lurus"><div><span class="kecil">Kepala SPPG</span><b>${esc(d.kepala || 'Belum diisi')}</b></div><button class="sm" data-a="telp">Telepon</button><button class="sm isi" data-a="wak">WA</button></div>
       ${d.catatan ? `<div class="kartu"><span class="kecil">Catatan di Data SPPG</span><p>${esc(d.catatan)}</p></div>` : ''}
+      ${beres(d) ? `<div class="kartu lurus bagikan"><div><b>Dapur ini sudah selesai</b><span class="kecil">Jadikan status WA, story IG, atau postingan FB</span></div><button class="btn" data-a="bagikan">Bagikan</button></div>` : ''}
       ${beres(d) ? `<div class="kartu lurus"><div><b>Perlu dikunjungi lagi?</b><span class="kecil">Dapur ini masuk rute untuk diservis</span></div><button class="sm isi" data-a="buatservis">Buat servis</button></div>` : ''}
       ${servisnya(d)?.ket ? `<div class="kartu"><span class="kecil">Keluhan</span><p>${esc(servisnya(d).ket)}</p></div>` : ''}
       <div><span class="sub">${esc(judulKerja(d))}${d.pc ? ', ' + esc(d.pc) : ''}</span><div class="kartu tugas">${tugas.map((x) => `<button data-a="tugas" data-v="${esc(x)}" aria-pressed="${!!v.tugas[x]}"><i class="kotak">${CENTANG}</i>${esc(x)}</button>`).join('')}</div></div>
@@ -466,6 +467,7 @@ async function lembarLapor(d, baru) {
     ${bisa ? `<p class="kecil">${files.length} foto ikut dikirim. Setelah menekan tombol, pilih WhatsApp lalu pilih Ayah. Teksnya juga sudah disalin, jadi bisa ditempel kalau tidak ikut terbawa.</p>
       <div class="dua"><button class="btn wa" data-a="kirimfoto">Kirim teks dan ${files.length} foto</button></div><div class="dua"><button class="btn garis" data-a="kirimteks">Kirim teks saja ke Ayah</button></div>`
       : `<p class="kecil">${files.length && besar.matches ? 'Kirim teksnya lewat WhatsApp Web, lalu unduh fotonya dan seret ke chat Ayah.' : files.length ? 'Browser ini tidak bisa mengirim foto langsung. Kirim teksnya dulu, lalu lampirkan foto dari WA.' : 'Belum ada foto bukti, jadi yang dikirim teksnya saja.'}</p><div class="dua"><button class="btn wa" data-a="kirimteks">Kirim ke WA Ayah</button></div>${files.length ? `<div class="dua"><button class="btn garis" data-a="unduh">Unduh ${files.length} foto</button></div>` : ''}`}
+    <div class="dua"><button class="btn garis" data-a="bagikan">Buat gambar untuk status</button></div>
     <div class="dua"><button class="btn" style="background:none" data-a="lanjut" data-v="${sisa ? 'rute' : S.rute?.ids.includes(d.id) ? 'rekap' : 'peta'}">${baru ? 'Lewati, kirim nanti' : 'Tutup'}</button></div>`);
 }
 function tandaiLapor() { V(kirim.d.id).lapor = Date.now(); simpan(); }
