@@ -283,6 +283,15 @@ button.hk:hover{background:rgba(255,255,255,.9)}
 .pilih:not(:disabled):hover b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
 }
 
+.papan{flex:0 0 auto}.papan>div{justify-content:flex-start;gap:14px}
+.bawah{flex-direction:column;gap:10px}.bawah .btn{flex:none}
+.ikut{min-height:52px;padding:6px 16px;border:0;border-radius:26px;display:flex;align-items:center;gap:12px;text-align:left;font-size:14px;line-height:18px;color:var(--redup);background:rgba(247,254,250,.8);-webkit-backdrop-filter:var(--buram);backdrop-filter:var(--buram);box-shadow:0 6px 18px rgba(0,30,18,.25),var(--pantul)}
+.ikut b{display:block;font-size:16px;line-height:21px;color:var(--tinta)}
+.ikut .kotak{border-color:var(--hijau)}.ikut[aria-pressed=true] .kotak{background:var(--hijau);color:#fff}
+.masalah{display:flex;flex-wrap:wrap;gap:8px}
+.riwayat>div+div{margin-top:12px;padding-top:12px;border-top:1px solid rgba(11,47,34,.14)}
+.riwayat b{display:block;font-size:17px;line-height:22px;font-weight:700}
+
 /* ---------- HP: peta penuh, daftar di lembar yang bisa ditarik ---------- */
 .lanjutan,.ringkas{display:none}
 @media (max-width:767.9px){

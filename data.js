@@ -46,6 +46,25 @@ const TUGAS = {
   'Ambil Berita Acara': ['Tanda tangan', 'Foto bukti']
 };
 
+/* kunjungan servis ke dapur yang sudah selesai dipasang */
+const SERVIS = {
+  'VPN putus':          ['Cek Tailscale', 'Cek koneksi', 'Mulai ulang PC', 'Foto bukti'],
+  'PC mati':            ['Cek listrik', 'Cek PC', 'Cek VPN', 'Foto bukti'],
+  'Kamera tidak masuk': ['Cek agen', 'Cek NVR/DVR', 'Cek tampilan', 'Foto bukti'],
+  'Internet bermasalah':['Cek kabel LAN', 'Cek koneksi', 'Cek VPN', 'Foto bukti'],
+  'Cek rutin':          ['Cek PC', 'Cek VPN', 'Cek kamera', 'Foto bukti'],
+  'Lainnya':            ['Perbaikan', 'Cek VPN', 'Foto bukti']
+};
+/* terapkan satu perubahan ke salinan ringkas di perangkat */
+function ubahRingkas(d, a) {
+  const n = a.nilai;
+  if (a.jenis === 'status') { d.status = n.status; d.progres = n.progres; d.doneAt = n.status === 'selesai' ? a.t : 0; }
+  else if (a.jenis === 'titik') d.loc = n;
+  else if (a.jenis === 'minta') d.minta = n;
+  else if (a.jenis === 'servis') { if (!(d.servis || []).some((x) => x.id === n.id)) d.servis = [n, ...(d.servis || [])]; d.minta = null; }
+  else if (a.jenis === 'hapusservis') { d.servis = (d.servis || []).filter((x) => x.id !== n.id); d.minta = n.minta; }
+}
+
 /* ---------- data contoh (fiktif) ---------- */
 const CONTOH = [
   ['Mawar', 'Banjarbaru', -3.458, 114.812, 1, 'Cek VPN'],
@@ -72,10 +91,10 @@ const SUMBER_CONTOH = {
   mulai(terima) {
     terima(CONTOH.map((d, i) => ({
       id: 'contoh-' + (i + 1), nama: 'SPPG ' + d[0], wilayah: d[1], lat: d[2], lng: d[3], pasti: !!d[4], kerja: d[5], ket: d[5],
-      alamat: 'Jl. Contoh No. ' + (i + 1) + ', ' + d[1], kepala: 'Nama K SPPG', hp: '', catatan: '', pc: '', selesai: false
+      alamat: 'Jl. Contoh No. ' + (i + 1) + ', ' + d[1], kepala: 'Nama K SPPG', hp: '', catatan: '', pc: '', selesai: false, servis: [], minta: null
     })), true);
   },
-  async ubahStatus() {}, async simpanTitik() {}
+  async ubahStatus() {}, async simpanTitik() {}, async minta() {}, async servis() {}, async hapusServis() {}
 };
 
 /* ---------- Firebase ---------- */
@@ -106,12 +125,14 @@ const SUMBER_FIREBASE = (() => {
     const st = LABEL[d.status] ? d.status : 'belum', p = d.pcId ? pc.find((x) => String(x.id) === String(d.pcId)) : null;
     return { id: String(d.id), nama: String(d.nama || 'SPPG tanpa nama').trim(), alamat: String(d.alamat || '').trim(), kepala: String(d.kepala || '').trim(), hp: String(d.telp || '').trim(),
       wilayah: wilayahDari(d), status: st, progres: +d.progress || 0, jadwal: d.jadwal || '', catatan: String(d.catatan || '').trim(), pc: p ? String(p.pc || '').trim() : '',
-      doneAt: d.doneAt && d.doneAt !== d.id ? +d.doneAt : 0, loc: adaTitik(d) ? { lat: +d.loc.lat, lng: +d.loc.lng } : null };
+      doneAt: d.doneAt && d.doneAt !== d.id ? +d.doneAt : 0, loc: adaTitik(d) ? { lat: +d.loc.lat, lng: +d.loc.lng } : null,
+      minta: d.mintaServis && d.mintaServis.masalah ? { masalah: String(d.mintaServis.masalah), ket: String(d.mintaServis.ket || ''), t: +d.mintaServis.t || 0 } : null,
+      servis: (Array.isArray(d.servis) ? d.servis : []).map((x) => ({ id: +x.id || 0, t: +x.t || 0, masalah: String(x.masalah || ''), kerja: (x.kerja || []).map(String), catatan: String(x.catatan || '') })) };
   }
   const acak = (s, n) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 9973; return ((h * n) % 997 / 997 - .5) * .03; };
   function lengkapi(d0) {
     const d = { ...d0 };
-    for (const a of antre) if (a.id === d.id) { if (a.jenis === 'status') { d.status = a.nilai.status; d.doneAt = a.t; } else d.loc = a.nilai; }
+    for (const a of antre) if (a.id === d.id) ubahRingkas(d, a);
     const g = geo[d.alamat], p = d.loc || (g && g.lat ? g : null), c = WILAYAH[d.wilayah].c;
     const [y, b, t] = (d.jadwal || '').split('-').map(Number);
     return { ...d, lat: p ? p.lat : c[0] + acak(d.id, 13), lng: p ? p.lng : c[1] + acak(d.id, 29), pasti: !!d.loc, kasar: !p, selesai: d.status === 'selesai', kerja: 'Pasang PC dan VPN',
@@ -130,6 +151,15 @@ const SUMBER_FIREBASE = (() => {
         if ((d.status || 'belum') === a.nilai.status) return;
         d.status = a.nilai.status; d.progress = a.nilai.progres; d.doneAt = d.status === 'selesai' ? a.t : null;
         teks = 'Status ' + d.nama + ': ' + LABEL[d.status] + ' (Rute Dapur)';
+      } else if (a.jenis === 'minta') {
+        if (a.nilai) d.mintaServis = a.nilai; else delete d.mintaServis;
+        teks = (a.nilai ? 'Perlu servis ' + d.nama + ': ' + a.nilai.masalah : 'Batal servis ' + d.nama) + ' (Rute Dapur)';
+      } else if (a.jenis === 'servis') {
+        const lama = Array.isArray(d.servis) ? d.servis : []; if (lama.some((x) => x.id === a.nilai.id)) return;
+        d.servis = [a.nilai, ...lama].slice(0, 60); delete d.mintaServis; teks = 'Servis ' + d.nama + ': ' + a.nilai.masalah + ', beres (Rute Dapur)';
+      } else if (a.jenis === 'hapusservis') {
+        d.servis = (Array.isArray(d.servis) ? d.servis : []).filter((x) => x.id !== a.nilai.id); if (a.nilai.minta) d.mintaServis = a.nilai.minta;
+        teks = 'Membatalkan servis ' + d.nama + ' (Rute Dapur)';
       } else { d.loc = { lat: +a.nilai.lat.toFixed(6), lng: +a.nilai.lng.toFixed(6) }; teks = 'Mengatur lokasi ' + d.nama + ' (Rute Dapur)'; }
       d.upd = kini;
       const data = isi.data.slice(); data[i] = d;
@@ -139,7 +169,7 @@ const SUMBER_FIREBASE = (() => {
   /* supaya tampilan tidak sempat kembali ke status lama sebelum kabar dari server datang */
   function terapkan(a) {
     const d = daftar && daftar.find((x) => x.id === a.id); if (!d) return;
-    if (a.jenis === 'status') { d.status = a.nilai.status; d.progres = a.nilai.progres; d.doneAt = d.status === 'selesai' ? a.t : 0; } else d.loc = a.nilai;
+    ubahRingkas(d, a);
     tulis('rute-data-1', daftar);
   }
   async function kirimAntre() {
@@ -148,7 +178,7 @@ const SUMBER_FIREBASE = (() => {
     catch (e) { if (e.code === 'permission-denied') gagal('Firebase menolak perubahan. Status belum masuk ke Data SPPG'); }
     finally { sibuk = false; }
   }
-  function tambahAntre(a) { antre = [...antre.filter((x) => x.id !== a.id || x.jenis !== a.jenis), a]; tulis('rute-antre-1', antre); kabari(); return kirimAntre(); }
+  function tambahAntre(a) { antre = [...antre.filter((x) => x.id !== a.id || x.jenis !== a.jenis || a.jenis.endsWith('servis')), a]; tulis('rute-antre-1', antre); kabari(); return kirimAntre(); }
 
   /* titik perkiraan dari alamat, satu per satu, hasilnya diingat di HP */
   let mencari = false;
@@ -191,7 +221,10 @@ const SUMBER_FIREBASE = (() => {
       addEventListener('offline', () => { S0.info = 'Tanpa internet'; });
     },
     ubahStatus: (id, status, progres, t) => tambahAntre({ id, jenis: 'status', nilai: { status, progres }, t }),
-    simpanTitik: (id, p) => tambahAntre({ id, jenis: 'titik', nilai: { lat: p.lat, lng: p.lng }, t: Date.now() })
+    simpanTitik: (id, p) => tambahAntre({ id, jenis: 'titik', nilai: { lat: p.lat, lng: p.lng }, t: Date.now() }),
+    minta: (id, n) => tambahAntre({ id, jenis: 'minta', nilai: n, t: Date.now() }),
+    servis: (id, n) => tambahAntre({ id, jenis: 'servis', nilai: n, t: n.t }),
+    hapusServis: (id, rid, minta) => tambahAntre({ id, jenis: 'hapusservis', nilai: { id: rid, minta }, t: Date.now() })
   };
   return S0;
 })();
