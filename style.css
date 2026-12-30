@@ -111,6 +111,7 @@ button{cursor:pointer;color:inherit}
 .badan>*{flex:none}
 .kartu{background:#fff;border-radius:14px;padding:14px 16px}
 .kartu.titik{background:var(--gelap);color:#fff;padding:12px 12px 12px 16px}
+.kartu p{overflow-wrap:anywhere}
 .kartu.titik .kecil{color:#d3ddd7}
 .lurus{display:flex;align-items:center;gap:10px}
 .lurus>div{flex:1}

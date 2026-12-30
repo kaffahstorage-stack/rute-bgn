@@ -8,4 +8,5 @@ RUTE DAPUR - cara memasang
 5. Menu titik tiga > Tambahkan ke layar utama / Instal aplikasi.
 6. Di aplikasi, buka Pengaturan (kanan atas) dan isi nomor WA Ayah.
 
-Semua dapur masih data contoh. Sambungan ke Firebase nanti hanya mengganti data.js.
+Data dapur dibaca langsung dari Firebase Data SPPG (aplikasi Data BGN).
+Untuk melihat data contoh, tambahkan ?contoh di akhir alamat.
