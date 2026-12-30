@@ -377,6 +377,7 @@ function layarRute() {
     <div class="panel isi2">${TARIK}<div class="puncak">
       <div class="lanjutan">${kini ? `<div><b>${esc(kini.nama)}</b><span>Berikutnya, ${kmTeks(S.rute.legs[ds.indexOf(kini)])}</span></div><button class="btn" data-a="buka" data-v="${esc(kini.id)}">Buka</button><a class="btn bulatb" href="${esc(linkMaps(kini))}" target="_blank" rel="noopener" aria-label="Buka ${esc(kini.nama)} di Google Maps">${KIRIM}</a>` : '<div><b>Semua selesai</b><span>Rute ini sudah beres</span></div><button class="btn" data-a="ke" data-v="rekap">Lihat rekap</button>'}</div></div>
       <p class="ringkas"><b>${Math.round(S.rute.km)} km</b> ${S.rute.kira ? '(perkiraan)' : 'pulang pergi'}, bensin <b>${rp(bensin(S.rute.km))}</b></p>
+      ${kartuBawaan()}
       <div class="maju"><div class="ruas">${ds.map((d) => `<i class="${beres(d) ? 'sudah' : d === kini ? 'kini' : ''}"></i>`).join('')}</div>${n} dari ${ds.length} selesai</div>
       <div class="gulir jalur"><div class="ujung awal"><span class="no">${RUMAH}</span><b>Berangkat dari ${esc(S.set.ns === 'Banjarbaru' ? 'Banjarbaru' : 'titik awal')}</b></div>
       ${ds.map((d, i) => { const km = kmTeks(S.rute.legs[i]), b = beres(d); return `<div class="halt ${b ? 'sudah' : d === kini ? 'kini' : ''}" style="animation-delay:${i * 70}ms"><span class="no ${b ? 'sudah' : d === kini ? 'kini' : ''}">${b ? CENTANG : i + 1}</span>
@@ -531,6 +532,7 @@ const gps = () => new Promise((ok, no) => {
 
 /* ---------- tombol ---------- */
 const AKSI = {
+  ...AKSI_BAWAAN,
   /* ambil versi aplikasi dan data terbaru; rute, catatan, dan antrean tetap tersimpan di HP */
   async segarkan() {
     if (!navigator.onLine) { pesan('Tidak ada internet, memakai data tersimpan'); return; }
@@ -558,7 +560,7 @@ const AKSI = {
   susun() {
     const ds = S.pilih.flatMap(ikutRute); if (!ds.length) return;
     const rutin = ds.filter(beres).map((d) => d.id); rutin.forEach((id) => lembarBaru(id, 'rutin'));
-    S.ikut = false; S.rute = { tgl: hariIni(), rutin }; hitungRute(urutkan(S.set, ds)); pergi('rute');
+    S.ikut = false; S.rute = { tgl: hariIni(), rutin }; S.rute.muat = catatMuatan(ds); hitungRute(urutkan(S.set, ds)); pergi('rute');
   },
   tugas: (v) => { const t = V(layarDapur.id).tugas; t[v] = !t[v]; simpan(); document.querySelectorAll('.tugas button').forEach((b) => b.dataset.v === v && b.setAttribute('aria-pressed', t[v])); },
   foto: () => $('#foto').click(),
@@ -634,7 +636,7 @@ const AKSI = {
   async rumah() { pesan('Mencari lokasi...'); const p = await gps(); Object.assign(S.set, { lat: p.lat, lng: p.lng, ns: 'Lokasi tersimpan dari GPS' }); simpan(); const e = document.activeElement; if (app.dataset.view === 'atur') { const el = [...document.querySelectorAll('#atur .kecil')][0]; if (el) el.textContent = S.set.ns; } pesan('Titik berangkat tersimpan'); },
   async pasang() { const p = pasangApp; if (!p) return; pasangApp = null; p.prompt(); await p.userChoice; layarAtur(); },
   reset() { bukaLembar('<h1 style="font-size:26px">Hapus semua catatan?</h1><p>Rute, checklist, catatan, dan foto di perangkat ini hilang dan tidak bisa dikembalikan. Isi Data SPPG tidak berubah, dan nomor Ayah tetap tersimpan.</p><div class="dua"><button class="btn garis" data-a="tutup">Tidak jadi</button><button class="btn" data-a="resetya">Hapus</button></div>'); },
-  async resetya() { S = { ...structuredClone(AWAL), set: S.set }; simpan(); wil = 'Semua'; pilihan = null; await dbx('readwrite', (s) => s.clear()).catch(() => {}); tutupLembar(); if (SUMBER.contoh) SUMBER.mulai(dataMasuk); pergi('peta'); pesan('Semua catatan dihapus'); }
+  async resetya() { S = { ...structuredClone(AWAL), set: S.set, bawaan: S.bawaan }; simpan(); wil = 'Semua'; pilihan = null; await dbx('readwrite', (s) => s.clear()).catch(() => {}); tutupLembar(); if (SUMBER.contoh) SUMBER.mulai(dataMasuk); pergi('peta'); pesan('Semua catatan dihapus'); }
 };
 app.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-a]'), a = e.target.closest('a[href]'); if (!b || b.disabled || (a && b !== a && b.contains(a))) return;

@@ -300,6 +300,23 @@ button.hk:hover{background:rgba(255,255,255,.9)}
 .bagikan .btn{flex:none;min-height:46px;font-size:16px;padding-inline:20px}
 #lembar .isian{margin-top:6px;font-weight:400}
 
+.bawaan{flex:none;width:100%;min-height:56px;padding:7px 16px 7px 8px;border:0;border-radius:28px;display:flex;align-items:center;gap:12px;text-align:left;font-size:14px;line-height:18px;color:#4a3500;background:linear-gradient(165deg,#fff0b8,#ffdf80);box-shadow:0 4px 12px rgba(120,80,0,.18),inset 1.5px 1.5px 1px rgba(255,255,255,.95);transition:transform .45s cubic-bezier(.3,1.9,.5,1)}
+.bawaan:active{transform:scale(1.02)}
+.bawaan i{flex:none;width:42px;height:42px;border-radius:50%;background:#16201b;color:#ffcb1f;display:grid;place-items:center}
+.bawaan span{flex:1}.bawaan b{display:block;font-size:17px;line-height:22px;color:var(--tinta)}
+.bawaan em{font-style:normal;font-size:17px;font-weight:800;color:var(--tinta)}
+.bawaan.siap{color:var(--redup);background:linear-gradient(165deg,#e2f6ea,#c3ead3);box-shadow:0 4px 12px rgba(0,60,38,.14),inset 1.5px 1.5px 1px #fff}
+.bawaan.siap i{background:var(--hijau);color:#fff}
+.barang{padding:4px 8px 4px 16px}
+.satub{display:flex;align-items:center}.satub+.satub{border-top:1px solid rgba(11,47,34,.12)}
+.satub [data-a=siap]{flex:1;min-height:52px;padding:8px 8px 8px 0;border:0;background:none;display:flex;align-items:center;gap:12px;text-align:left;font-size:16px}
+.satub span{flex:1}.satub b{display:block;font-size:17px;line-height:22px;font-weight:700}
+.satub small{display:block;font-size:14px;line-height:19px;color:var(--redup);overflow-wrap:anywhere}
+.satub em{font-style:normal;font-weight:800;white-space:nowrap}
+.satub .kotak{border-color:var(--hijau)}.satub [aria-pressed=true] .kotak{background:var(--hijau);color:#fff}
+.satub [aria-pressed=true] b{color:var(--redup);text-decoration:line-through;text-decoration-thickness:2px}
+.buang{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#a3241a;display:grid;place-items:center}
+
 /* ---------- HP: peta penuh, daftar di lembar yang bisa ditarik ---------- */
 .lanjutan,.ringkas{display:none}
 @media (max-width:767.9px){
