@@ -100,7 +100,7 @@ function gambarPeta() {
     for (const x of g) {
       const n = x.ds.filter((d) => !beres(d)).length, dekat = g.some((y) => y !== x && y.p.x > x.p.x && y.p.x - x.p.x < 85 && Math.abs(y.p.y - x.p.y) < 60);
       L.marker(x.c, { icon: ikon('gugus' + (dekat ? ' balikatas' : ''), `<div class="dalam"><span class="jml ${n ? '' : 'sudah'}">${n || CENTANG}</span><span class="nm">${x.w.map(esc).join('<br>')}</span></div>`), title: x.w.join(', ') + ', ' + n + ' dapur menunggu' })
-        .on('click', () => { wil = x.w.length === 1 ? x.w[0] : 'Semua'; pilihan = null; muatDapur(x.ds); layarPeta(true); }).addTo(lapis);
+        .on('click', () => { wil = x.w.length === 1 ? x.w[0] : 'Semua'; pilihan = null; segarDaftar = true; gulirDaftar = 0; muatDapur(x.ds); layarPeta(true); }).addTo(lapis);
     }
   } else {
     const kotak = [];
@@ -109,12 +109,13 @@ function gambarPeta() {
       const tabrak = kotak.some((q) => Math.abs(q.x - p.x) < 108 && Math.abs(q.y - p.y) < 24);
       if (!tabrak) kotak.push(p);
       L.marker(t, { zIndexOffset: aktif ? 1000 : 0, title: d.nama, icon: ikon('pin' + (aktif ? ' aktif' : '') + (tabrak ? ' sembunyi' : ''), `<div class="dalam">${pinSvg(t.pasti, aktif, beres(d))}<span class="tag">${esc(d.nama)}</span></div>`) })
-        .on('click', () => { pilihan = aktif ? null : d.id; gambarPeta(); layarPeta(true); }).addTo(lapis);
+        .on('click', () => aktif ? tutupPilihan(true) : pilihDapur(d.id)).addTo(lapis);
     }
   }
+  gambarPilihan();
 }
 map.on('zoomend', () => { gambarPeta(); if (app.dataset.view === 'peta' && $('#panelPeta')) layarPeta(true); });
-map.on('click', () => { if (app.dataset.view === 'peta' && pilihan) { pilihan = null; gambarPeta(); layarPeta(true); } });
+map.on('click', () => { if (app.dataset.view === 'peta' && pilihan) tutupPilihan(true); });
 const geser = () => !tenang.matches;
 /* ---------- lembar bawah di HP: tiga posisi seperti Google Maps ---------- */
 const BERLEMBAR = ['peta', 'rute', 'rekap'], URUT = ['penuh', 'tengah', 'bawah'];
@@ -299,7 +300,7 @@ bar.addEventListener('click', (e) => { if (baruGeser) { e.stopPropagation(); bar
 function pasang(view, html) {
   if (app.dataset.view !== view) { laci.pos = view === 'peta' ? 'bawah' : 'tengah'; petaDigeser = false; } laci.gulir = 0;
   if (!BERLEMBAR.includes(view)) { app.removeAttribute('data-laci'); isi.style.removeProperty('--sy'); }
-  app.dataset.view = view; isi.innerHTML = html; segarkanBar();
+  if (view === 'peta') segarDaftar = true; app.dataset.view = view; isi.innerHTML = html; segarkanBar();
   map.invalidateSize({ animate: false });
   const bebas = BERLEMBAR.includes(view) || besar.matches;
   for (const k of ['dragging', 'touchZoom', 'doubleClickZoom', 'scrollWheelZoom', 'keyboard']) map[k] && map[k][bebas ? 'enable' : 'disable']();
@@ -326,17 +327,24 @@ function layarPeta(cukupPanel) {
   const gulung = $('.chips')?.scrollLeft || 0;
   const info = s ? [s.nama, `${esc(s.wilayah)}, ${beres(s) ? 'sudah selesai' : servisnya(s) ? esc(judulKerja(s)) : ketTitik(s)}`]
     : !D.length ? [memuat ? 'Memuat data dapur' : 'Data dapur belum ada', memuat ? 'Mengambil dari Data SPPG' : 'Cek internet, lalu buka ulang'] : [n ? n + ' dapur menunggu' + (wil === 'Semua' ? '' : ' di ' + wil) : 'Semua dapur sudah selesai', map.getZoom() < 11 ? besar.matches ? 'Klik wilayah untuk melihat dapurnya' : 'Ketuk wilayah di peta' : 'Pin putus-putus: titik masih perkiraan'];
-  const panel = `${TARIK}<div class="puncak"><div class="info"><b>${esc(info[0])}</b><span>${info[1]}</span></div><div class="dua">${s ? `<button class="btn" data-a="buka" data-v="${esc(s.id)}">Buka<span class="pj"> detail dapur</span></button>`
+  const panel = s ? TARIK + kepalaRinci(s) + isiRinci(s) : `${TARIK}<div class="puncak"><div class="info"><b>${esc(info[0])}</b><span>${info[1]}</span></div><div class="dua">${s ? `<button class="btn" data-a="buka" data-v="${esc(s.id)}">Buka<span class="pj"> detail dapur</span></button>`
       : (aktif ? '<button class="btn garis pj" data-a="ke" data-v="wilayah">Rute baru</button><button class="btn" data-a="ke" data-v="rute">Lanjutkan<span class="pj"> rute</span></button>'
         : `<button class="btn" data-a="ke" data-v="wilayah" ${D.length ? '' : 'disabled'}>Susun rute<span class="pj"> kunjungan</span></button>`)}</div><div class="chips">${['Semua', ...wilAda()].map((w) => `<button class="chip" data-a="wil" data-v="${w}" aria-pressed="${w === wil}">${w}</button>`).join('')}</div></div>
-    <div class="daftar">${D.filter((d) => wil === 'Semua' || d.wilayah === wil).sort((a, b) => beres(a) - beres(b)).map((d) => `<button class="baris" data-a="sorot" data-v="${esc(d.id)}" aria-pressed="${d.id === pilihan}"><i class="bulat ${beres(d) ? 'sudah' : titik(d).pasti ? '' : 'kira'}">${beres(d) ? CENTANG : ''}</i><div><b>${esc(d.nama)}</b><span class="kecil">${esc(d.wilayah)}, ${beres(d) ? 'selesai' : esc(ketDapur(d))}</span></div></button>`).join('')}</div>`;
-  const gd = $('.daftar')?.scrollTop || 0;
-  if (cukupPanel && $('#panelPeta')) { $('#panelPeta').innerHTML = panel; $('.chips').scrollLeft = gulung; $('.daftar').scrollTop = laci.gulir = gd; if (pakaiLaci()) taruhLaci(laci.pos); return; }
+    ${isiDaftar()}`;
+  const lama = $('.daftar'), rinciLama = lama?.classList.contains('rinci'), gd = lama?.scrollTop || 0, ketik = document.activeElement?.id === 'caridapur' ? document.activeElement.selectionStart : -1;
+  if (lama && !rinciLama) gulirDaftar = gd;
+  const gulirBaru = s ? (rinciLama && layarPeta.id === s.id ? gd : 0) : gulirDaftar; layarPeta.id = s?.id;
+  if (cukupPanel && $('#panelPeta')) {
+    $('#panelPeta').innerHTML = panel; if ($('.chips')) $('.chips').scrollLeft = gulung; $('.daftar').scrollTop = laci.gulir = gulirBaru; if (pakaiLaci()) taruhLaci(laci.pos);
+    if (ketik >= 0 && $('#caridapur')) { $('#caridapur').focus({ preventScroll: true }); $('#caridapur').setSelectionRange(ketik, ketik); }
+    segarDaftar = false; return;
+  }
   pasang('peta', `<div class="atas"><h1>Peta dapur</h1><span class="contoh" id="keadaan">${SUMBER.info}</span>${SEGAR}</div>
     <div class="kosong"></div>
     <div class="alat"><button class="ikon" data-a="lokasi" aria-label="Lokasi saya"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.500" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
     <div class="grup"><button class="ikon" data-a="zin" aria-label="Perbesar peta"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14" stroke="currentColor" stroke-width="2.6"/></svg></button><button class="ikon" data-a="zout" aria-label="Perkecil peta"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14" stroke="currentColor" stroke-width="2.6"/></svg></button></div></div>
     <div class="panel" id="panelPeta">${panel}</div>`);
+  $('.daftar').scrollTop = laci.gulir = gulirBaru; segarDaftar = false;
   taruhLaci(laci.pos, false);
 }
 
@@ -521,9 +529,11 @@ isi.addEventListener('submit', (e) => {
   e.preventDefault();
   const hp = $('#hp').value.trim();
   if (hp && (noWa(hp).length < 10 || noWa(hp).length > 15)) { pesan('Nomor WA belum lengkap'); $('#hp').focus(); return; }
-  Object.assign(S.set, { hpAyah: hp, kml: +$('#kml').value || 12, harga: +$('#harga').value || 10000 }); simpan(); pesan('Pengaturan tersimpan'); pergi('peta');
+  Object.assign(S.set, { hpAyah: hp, kml: +$('#kml').value || 12, harga: +$('#harga').value || 10000 }); simpan(); ambilLagi = 0; ambilJarak(); pesan('Pengaturan tersimpan'); pergi('peta');
 });
-isi.addEventListener('input', (e) => { if (e.target.id === 'catatan') { V(layarDapur.id).catatan = e.target.value; simpan(); } });
+isi.addEventListener('input', (e) => {
+  if (e.target.id === 'caridapur') { teksCari = e.target.value; segarDaftar = false; $('#hasil').innerHTML = hasilDaftar(); $('.daftar').scrollTop = 0; return; }
+  if (e.target.id === 'catatan') { V(layarDapur.id).catatan = e.target.value; simpan(); } });
 
 const gps = () => new Promise((ok, no) => {
   if (!navigator.geolocation) return no(new Error('HP ini tidak mendukung GPS'));
@@ -532,7 +542,7 @@ const gps = () => new Promise((ok, no) => {
 
 /* ---------- tombol ---------- */
 const AKSI = {
-  ...AKSI_BAWAAN,
+  ...AKSI_BAWAAN, ...AKSI_DAFTAR,
   /* ambil versi aplikasi dan data terbaru; rute, catatan, dan antrean tetap tersimpan di HP */
   async segarkan() {
     if (!navigator.onLine) { pesan('Tidak ada internet, memakai data tersimpan'); return; }
@@ -551,9 +561,9 @@ const AKSI = {
   seluruh() { petaDigeser = false; pasRute(true); },
   ke: (v) => pergi(v),
   buka: (v) => pergi('dapur/' + v),
-  sorot(v) { if (pakaiLaci()) taruhLaci('bawah'); pilihan = pilihan === v ? null : v; if (pilihan) lihat(titik(cari(v)), Math.max(13, map.getZoom())); gambarPeta(); layarPeta(true); },
+  sorot: (v) => pilihDapur(v, true),
   zin: () => map.zoomIn(1), zout: () => map.zoomOut(1),
-  wil: (v) => { wil = v; pilihan = null; if (pakaiLaci() && laci.pos === 'penuh') taruhLaci('tengah'); muatDapur(v === 'Semua' ? D : D.filter((d) => d.wilayah === v)); gambarPeta(); layarPeta(true); },
+  wil: (v) => { wil = v; gulirDaftar = 0; segarDaftar = true; if ($('.daftar')) $('.daftar').scrollTop = 0; pilihan = null; if (pakaiLaci() && laci.pos === 'penuh') taruhLaci('tengah'); muatDapur(v === 'Semua' ? D : D.filter((d) => d.wilayah === v)); gambarPeta(); layarPeta(true); },
   async lokasi() { pesan('Mencari lokasi...'); saya = await gps(); const v = app.dataset.view; if (!BERLEMBAR.includes(v)) return; if (v === 'peta') { lihat(saya, 13); gambarPeta(); } else { gambarRute(v === 'rute'); petaDigeser = true; lihat(saya, 14); } pesan('Ini lokasimu sekarang'); },
   ikut() { S.ikut = !S.ikut; simpan(); layarWilayah(); },
   pilih: (v) => { S.pilih = S.pilih.includes(v) ? S.pilih.filter((x) => x !== v) : [...S.pilih, v]; simpan(); layarWilayah(); },
@@ -658,6 +668,7 @@ function dataMasuk(baru, langsung) {
     const ids = (S.rute.ids || []).filter(cari);
     if (!ids.length || !S.rute.garis) S.rute = null; else if (ids.length !== S.rute.ids.length) hitungRute(ids.map(cari));
   }
+  if (pilihan && !cari(pilihan)) pilihan = null; ambilJarak();
   simpan(); segarkanBar(); const k = $('#keadaan'); if (k) k.textContent = SUMBER.info;
   if (langsung) try { if (sessionStorage.getItem('rute-segar')) { sessionStorage.removeItem('rute-segar'); pesan('Data sudah yang terbaru'); } } catch (e) {}
   const s = JSON.stringify(D); if (s === sidik) return; const titikLama = sidik && JSON.parse(sidik); sidik = s;
@@ -665,7 +676,7 @@ function dataMasuk(baru, langsung) {
   if (S.rute && titikLama) { const p = (l) => S.rute.ids.map((i) => { const d = l.find((x) => x.id === i); return d ? d.lat.toFixed(4) + d.lng.toFixed(4) : ''; }).join(); if (p(titikLama) !== p(D)) hitungRute(dsRute()); }
   if (!lembar.hidden) return;
   const v = app.dataset.view;
-  if (v === 'peta') { gambarPeta(); layarPeta(true); }
+  if (v === 'peta') { gambarPeta(); layarPeta(true); if (pilihan) ambilGaris(cari(pilihan)); }
   else if (v === 'dapur') { const d = cari(layarDapur.id), l = titikLama && titikLama.find((x) => x.id === layarDapur.id); if (!d) pergi('peta'); else if (JSON.stringify(d) !== JSON.stringify(l) && document.activeElement?.id !== 'catatan') layarDapur(d); }
   else if (v !== 'atur') tampil();
 }

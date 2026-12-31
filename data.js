@@ -124,7 +124,7 @@ const SUMBER_FIREBASE = (() => {
   function ringkas(d, pc) {
     const st = LABEL[d.status] ? d.status : 'belum', p = d.pcId ? pc.find((x) => String(x.id) === String(d.pcId)) : null;
     return { id: String(d.id), nama: String(d.nama || 'SPPG tanpa nama').trim(), alamat: String(d.alamat || '').trim(), kepala: String(d.kepala || '').trim(), hp: String(d.telp || '').trim(),
-      wilayah: wilayahDari(d), status: st, progres: +d.progress || 0, jadwal: d.jadwal || '', catatan: String(d.catatan || '').trim(), pc: p ? String(p.pc || '').trim() : '',
+      wilayah: wilayahDari(d), status: st, progres: +d.progress || 0, jadwal: d.jadwal || '', catatan: String(d.catatan || '').trim(), owner: String(d.owner || '').trim(), hpOwner: String(d.hpOwner || '').trim(), email: String(d.email || '').trim(), pc: p ? String(p.pc || '').trim() : '',
       doneAt: d.doneAt && d.doneAt !== d.id ? +d.doneAt : 0, loc: adaTitik(d) ? { lat: +d.loc.lat, lng: +d.loc.lng } : null,
       minta: d.mintaServis && d.mintaServis.masalah ? { masalah: String(d.mintaServis.masalah), ket: String(d.mintaServis.ket || ''), t: +d.mintaServis.t || 0 } : null,
       servis: (Array.isArray(d.servis) ? d.servis : []).map((x) => ({ id: +x.id || 0, t: +x.t || 0, masalah: String(x.masalah || ''), kerja: (x.kerja || []).map(String), catatan: String(x.catatan || '') })) };

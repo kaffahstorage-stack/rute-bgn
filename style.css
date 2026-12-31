@@ -317,6 +317,50 @@ button.hk:hover{background:rgba(255,255,255,.9)}
 .satub [aria-pressed=true] b{color:var(--redup);text-decoration:line-through;text-decoration-thickness:2px}
 .buang{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#a3241a;display:grid;place-items:center}
 
+/* kartu daftar SPPG */
+.cari{display:flex;align-items:center;gap:10px;height:50px;padding:0 16px;margin:2px 0 4px;border-radius:25px;background:rgba(255,255,255,.9);box-shadow:inset 0 0 0 1px rgba(11,47,34,.2),0 3px 10px rgba(6,64,47,.1);color:var(--redup)}
+.cari svg{flex:none}.cari input{flex:1;height:100%;padding:3px 0 0;border:0;background:none;color:var(--tinta);font-size:16px;outline:0;-webkit-appearance:none;appearance:none}
+.cari:focus-within{box-shadow:0 0 0 3px #1f7fe8}.cari input::placeholder{color:#4b6156;opacity:1}
+#hasil h2{display:flex;align-items:center;gap:8px;margin:16px 4px 8px;font-size:17px}
+#hasil h2 span{min-width:26px;padding:3px 8px 1px;border-radius:13px;background:rgba(0,99,65,.14);color:#00492f;font-size:14px;line-height:20px;text-align:center}
+.kd{position:relative;width:100%;min-height:84px;margin-bottom:9px;padding:12px 10px 11px 12px;border:0;border-radius:24px;display:flex;align-items:center;gap:12px;text-align:left;background:rgba(255,255,255,.72);box-shadow:0 4px 14px rgba(6,64,47,.12),inset 1.5px 1.5px 1px #fff,inset -1px -1px 1px rgba(255,255,255,.6);transition:transform .35s cubic-bezier(.3,1.7,.5,1),background-color .15s}
+.kd:active{transform:scale(.975)}
+.segarkan .kd{animation:geser .45s ease-out backwards}
+.kd i{flex:none;width:46px;height:46px;border-radius:17px;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,#12a36d,#00633f);box-shadow:inset 1.5px 1.5px 1px rgba(255,255,255,.55),0 3px 8px rgba(0,60,38,.28)}
+.kd i svg{width:22px;height:22px}
+.kd.tunggu,.kd.servis{background:radial-gradient(170px 100px at 0 0,rgba(255,207,92,.6),transparent 78%),rgba(255,255,255,.88)}
+.kd.tunggu i{background:linear-gradient(160deg,#ffdc62,#f7b500);color:#16201b}
+.kd.servis i{background:linear-gradient(160deg,#f26a4b,#c2281d)}
+.kd span{flex:1}.kd b{display:block;font-size:17px;line-height:21px;font-weight:700;overflow-wrap:anywhere}
+.kd small{display:block;font-size:14px;line-height:19px;color:var(--redup)}
+.kd u{display:block;text-decoration:none;font-size:14px;line-height:19px;font-weight:700;color:#00573a}
+.kd.tunggu u{color:#6b4a00}.kd.servis u{color:#a3241a}
+.kd em{flex:none;font-style:normal;font-size:13px;line-height:17px;color:var(--redup);text-align:right}
+.kd em b{font-size:17px;line-height:21px;font-weight:800;color:var(--tinta);white-space:nowrap}
+.kd>svg{flex:none;color:#5d7a6c}
+.nihil{padding:26px 10px;text-align:center;color:var(--redup)}
+/* rincian SPPG */
+.tutupr{width:44px;height:44px;border-radius:50%;box-shadow:none;background:rgba(11,47,34,.1);color:var(--tinta)}
+.aksi{display:flex;gap:8px}.aksi .btn{min-height:48px;font-size:16px;padding-inline:16px;gap:8px}
+.aksi .btn svg{flex:none}.sth{display:none;font-style:normal;font-weight:700}
+.aksi a.garis{flex:none;width:52px;padding:0}
+.statusr{justify-self:start;align-self:flex-start;padding:6px 14px 4px;border-radius:99px;font-size:15px;line-height:20px;font-weight:700;background:#c9eed8;color:#00492f}
+.statusr.tunggu{background:#ffe69a;color:#5a3e00}.statusr.servis{background:#ffd9d0;color:#8a1c13}
+.petak{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.petak div{padding:12px 8px 9px;border-radius:20px;text-align:center;background:rgba(255,255,255,.76);box-shadow:0 3px 10px rgba(6,64,47,.1),inset 1.5px 1.5px 1px #fff}
+.petak b{display:block;font-size:17px;line-height:21px;font-weight:800}.petak span{font-size:13px;line-height:17px;color:var(--redup)}
+.ingat{margin-top:10px;padding:10px 14px 8px;border-radius:16px;background:rgba(255,230,154,.75);color:#5a3e00;font-size:14px;line-height:19px}
+.rk2{margin-top:10px;padding:4px 8px 4px 14px}
+.brs{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 0}
+.brs+.brs{border-top:1px solid rgba(11,47,34,.12)}
+.brs i{flex:none;width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:rgba(0,99,65,.12);color:#00573a}
+.brs>div{flex:1}.brs small{display:block;font-size:13px;line-height:17px;color:var(--redup)}
+.brs b{display:block;font-size:16px;line-height:21px;font-weight:700;overflow-wrap:anywhere}
+.kosongb b{font-weight:400;color:var(--redup)}
+.brs button{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#00573a;display:grid;place-items:center}
+.bagir{margin:12px 0 4px}
+@media (hover:hover){.kd:hover{background-color:#fff}.brs button:hover{background:rgba(0,99,65,.1)}}
+
 /* ---------- HP: peta penuh, daftar di lembar yang bisa ditarik ---------- */
 .lanjutan,.ringkas{display:none}
 @media (max-width:767.9px){
@@ -327,6 +371,7 @@ button.hk:hover{background:rgba(255,255,255,.9)}
 .puncak{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;align-items:center}
 .puncak .chips{grid-column:1/-1;touch-action:pan-x}
 .puncak .info{min-height:44px;padding:0 4px}
+.puncak .aksi{grid-column:1/-1}.puncak .statusr{display:none}.sth{display:inline}
 .puncak .btn{min-height:46px;padding:3px 18px 0;font-size:16px;white-space:nowrap}
 .pj,.akhirb{display:none!important}
 .lanjutan{grid-column:1/-1;display:flex;align-items:center;gap:10px;min-height:52px}
@@ -405,6 +450,7 @@ div.hk .dua,div.hk .almt{display:none}
 #isi>#atur{padding-top:26px}
 #panelPeta .btn{font-size:17px;padding-inline:8px;gap:.28em}
 .puncak{display:contents}
+#panelPeta:has(.rk){position:relative}#panelPeta .tutupr{position:absolute;right:20px;top:14px}#panelPeta .rk .info{padding-right:56px;order:1}#panelPeta .statusr{order:2}#panelPeta .aksi{order:2}
 #panelPeta .chips{order:1}#panelPeta .info{order:2}#panelPeta .daftar{order:3}#panelPeta .dua{order:4}
 [data-view=rute] .alat .ikon,[data-view=rekap] .alat .ikon{display:flex}
 .wadah .badan{padding:14px 22px 22px;gap:16px}
