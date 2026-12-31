@@ -13,13 +13,18 @@
 <link rel="icon" href="ikon-rute-192.png">
 <link rel="apple-touch-icon" href="ikon-rute-192.png">
 <link rel="stylesheet" href="leaflet.css">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
 <div id="app" data-view="peta">
   <div id="map" aria-label="Peta satelit dapur SPPG"></div>
   <div id="teduh" aria-hidden="true"></div>
   <main id="isi"></main>
+  <form id="pencarian" role="search">
+    <div class="kotakc"><button type="button" class="cib" data-a="caribalik" aria-label="Cari atau kembali"><svg class="kaca" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><svg class="mundur" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button><input id="caridapur" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Cari SPPG di sini" role="combobox" aria-label="Cari SPPG" aria-expanded="false" aria-controls="usul" aria-autocomplete="list"><button type="button" class="cib hapusc" data-a="caribersih" aria-label="Hapus pencarian"><svg class="" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div id="usul" role="listbox" aria-label="Saran SPPG" hidden></div>
+  </form>
+  <button id="lipatsisi" data-a="lipatsisi" aria-label="Tutup daftar" title="Tutup daftar" aria-expanded="true"><svg class="" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
   <nav id="bar" aria-label="Menu utama"><i class="lensa" aria-hidden="true"></i><button data-a="menu" data-v="peta"><span class="bi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6l6-2.500 6 2.500 6-2.500v14L15 20l-6-2.500L3 20zM9 3.500v14M15 6v14"/></svg></span><span>Peta</span></button><button data-a="menu" data-v="rute"><span class="bi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="18.500" r="2.500"/><path d="M8.500 18.500H16a3.500 3.500 0 0 0 0-7H8.500a3.250 3.250 0 0 1 0-6.500H15"/><circle cx="17.500" cy="5" r="2.500"/></svg><span id="lencana" hidden></span></span><span>Rute</span></button><button data-a="menu" data-v="rekap"><span class="bi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V5M17 16V9"/></svg></span><span>Rekap</span></button><button data-a="menu" data-v="atur"><span class="bi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 7h8.500M18.500 7H20M4 17h1.500M11.500 17H20"/><circle cx="15.500" cy="7" r="3"/><circle cx="8.500" cy="17" r="3"/></svg></span><span>Atur</span></button></nav>
   <div id="lembar" hidden></div>
   <div id="pesan" role="status" aria-live="polite"></div>
@@ -29,11 +34,12 @@
 <script src="firebase-app-compat.js"></script>
 <script src="firebase-auth-compat.js"></script>
 <script src="firebase-firestore-compat.js"></script>
-<script src="data.js?v=14"></script>
-<script src="hotel.js?v=14"></script>
-<script src="daftar.js?v=14"></script>
-<script src="bawaan.js?v=14"></script>
-<script src="app.js?v=14"></script>
-<script src="bagikan.js?v=14"></script>
+<script src="data.js?v=15"></script>
+<script src="hotel.js?v=15"></script>
+<script src="daftar.js?v=15"></script>
+<script src="cari.js?v=15"></script>
+<script src="bawaan.js?v=15"></script>
+<script src="app.js?v=15"></script>
+<script src="bagikan.js?v=15"></script>
 </body>
 </html>

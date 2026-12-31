@@ -318,9 +318,27 @@ button.hk:hover{background:rgba(255,255,255,.9)}
 .buang{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#a3241a;display:grid;place-items:center}
 
 /* kartu daftar SPPG */
-.cari{display:flex;align-items:center;gap:10px;height:50px;padding:0 16px;margin:2px 0 4px;border-radius:25px;background:rgba(255,255,255,.9);box-shadow:inset 0 0 0 1px rgba(11,47,34,.2),0 3px 10px rgba(6,64,47,.1);color:var(--redup)}
-.cari svg{flex:none}.cari input{flex:1;height:100%;padding:3px 0 0;border:0;background:none;color:var(--tinta);font-size:16px;outline:0;-webkit-appearance:none;appearance:none}
-.cari:focus-within{box-shadow:0 0 0 3px #1f7fe8}.cari input::placeholder{color:#4b6156;opacity:1}
+#pencarian{position:absolute;z-index:3;left:12px;right:70px;top:calc(10px + var(--st));display:flex;flex-direction:column;color:var(--tinta)}
+#app:not([data-view=peta]) #pencarian{display:none}
+.kotakc{flex:none;display:flex;align-items:center;height:50px;border-radius:25px;background:rgba(250,255,252,.95);box-shadow:0 6px 18px rgba(0,30,18,.32),var(--pantul)}
+.kotakc:focus-within{box-shadow:0 0 0 3px #1f7fe8,0 6px 18px rgba(0,30,18,.32)}
+.kotakc input{flex:1;height:100%;padding:3px 0 0;border:0;background:none;color:var(--tinta);font-size:17px;outline:0;text-overflow:ellipsis}
+.kotakc input::placeholder{color:#4b6156;opacity:1}
+.cib{flex:none;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:none;color:#00573a;display:grid;place-items:center}
+.cib .mundur,.hapusc,.aktif .cib .kaca{display:none}.aktif .cib .mundur{display:block}.berisi .hapusc{display:grid}
+#usul{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#usul h2{margin:14px 8px 4px;font-size:15px;color:var(--redup)}
+.ush{width:100%;min-height:64px;padding:8px;border:0;border-radius:18px;background:none;display:flex;align-items:center;gap:12px;text-align:left}
+.ush+.ush{box-shadow:0 -1px 0 rgba(11,47,34,.1)}
+.ush[aria-selected=true]{background:rgba(0,99,65,.13)}
+.ush i{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#c9eed8;color:#00573a}
+.ush i.tunggu{background:#ffe08a;color:#4d3500}.ush i.servis{background:#ffd0c5;color:#8a1c13}.ush i.wil{background:#d3e6f8;color:#175a9e}
+.ush span{flex:1}.ush b{display:block;font-size:17px;line-height:21px;font-weight:700;overflow-wrap:anywhere}
+.ush small{display:block;font-size:14px;line-height:19px;color:var(--redup);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ush em{flex:none;font-style:normal;font-size:14px;font-weight:700;white-space:nowrap}
+.ush mark{background:none;color:#007a50;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+@media (hover:hover){.ush:hover{background:rgba(0,99,65,.08)}}
+#lipatsisi,.lipat{display:none}
 #hasil h2{display:flex;align-items:center;gap:8px;margin:16px 4px 8px;font-size:17px}
 #hasil h2 span{min-width:26px;padding:3px 8px 1px;border-radius:13px;background:rgba(0,99,65,.14);color:#00492f;font-size:14px;line-height:20px;text-align:center}
 .kd{position:relative;width:100%;min-height:84px;margin-bottom:9px;padding:12px 10px 11px 12px;border:0;border-radius:24px;display:flex;align-items:center;gap:12px;text-align:left;background:rgba(255,255,255,.72);box-shadow:0 4px 14px rgba(6,64,47,.12),inset 1.5px 1.5px 1px #fff,inset -1px -1px 1px rgba(255,255,255,.6);transition:transform .35s cubic-bezier(.3,1.7,.5,1),background-color .15s}
@@ -413,8 +431,25 @@ div.hk .dua,div.hk .almt{display:none}
 .judul .angka{display:none}
 /* tombol peta ikut naik turun bersama lembar */
 .alat{position:absolute;right:12px;top:0;margin:0;transform:translateY(calc(var(--sy,60%) - 100% - 12px));transition:transform .42s cubic-bezier(.2,.9,.25,1),opacity .25s}
-#isi>.panel>:not(.tarik):not(.puncak){transition:opacity .25s}
-[data-laci=bawah] #isi>.panel>:not(.tarik):not(.puncak){opacity:0}
+#isi>.panel>:not(.tarik):not(.puncak):not(.lipat){transition:opacity .25s}
+[data-laci=bawah] #isi>.panel>:not(.tarik):not(.puncak):not(.lipat){opacity:0}
+/* tombol panah: menutup daftar, dan bisa ditarik untuk memunculkannya lagi */
+.lipat{position:absolute;left:12px;top:-58px;height:46px;min-width:46px;padding:0;border:0;border-radius:23px;display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(250,255,252,.94);box-shadow:0 6px 18px rgba(0,30,18,.32),var(--pantul);color:#00573a;font-size:16px;font-weight:700;white-space:nowrap;touch-action:none;transition:opacity .2s}
+.lipat span{display:none;padding-top:3px}.lipat svg{transition:transform .35s}
+[data-laci=penuh] .lipat{opacity:0;visibility:hidden}
+[data-laci=tutup] #isi>.panel{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;pointer-events:none}
+[data-laci=tutup] #isi>.panel>:not(.lipat){opacity:0;visibility:hidden}
+[data-laci=tutup] .lipat{pointer-events:auto;left:50%;translate:-50% 0;height:48px;padding:0 20px 0 14px;border-radius:24px;animation:muncul .35s cubic-bezier(.3,1.5,.6,1)}
+[data-laci=tutup] .lipat span{display:block}[data-laci=tutup] .lipat svg{transform:rotate(180deg)}
+@keyframes muncul{from{opacity:0;transform:translateY(16px)}}
+[data-laci=tutup] #isi:after{display:none}
+/* kolom cari menggantikan judul di layar peta */
+[data-view=peta] .atas h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[data-view=peta] .atas{justify-content:flex-end;padding-top:calc(10px + var(--st))}
+[data-view=peta] .atas .segar{width:50px;height:50px}
+[data-view=peta] .atas .contoh{position:absolute;left:14px;top:calc(68px + var(--st))}
+#pencarian.aktif{z-index:5;left:0;right:0;top:0;bottom:0;padding:calc(10px + var(--st)) 12px 0;background:#eef8f2;animation:pudar .18s}
+#pencarian.aktif #usul{flex:1;min-height:0;padding:4px 0 calc(24px + var(--sb))}
 [data-laci] #isi:after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--bar) + 34px + var(--sb));pointer-events:none;background:linear-gradient(rgba(214,230,221,0),rgba(214,230,221,.96) 55%)}
 .alat:has(~.langsung){transition:opacity .25s}
 .alat .grup{display:none}
@@ -470,7 +505,19 @@ div.hk .dua,div.hk .almt{display:none}
 .alat{position:fixed;right:22px;bottom:22px;margin:0}
 #bar{left:calc(var(--side) + 16px);right:0;bottom:20px;width:380px;max-width:calc(100% - var(--side) - 150px);border-radius:35px}
 #app[data-view=dapur] #bar{translate:none;visibility:visible}
-#pesan{left:calc(var(--side) + 36px);right:auto;top:20px;max-width:420px}
+#pesan{left:calc(var(--side) + 44px);right:auto;top:88px;max-width:420px}
+#pencarian{left:calc(var(--side) + 44px);right:16px;top:24px;max-width:440px;max-height:calc(100% - 130px);transition:left .4s cubic-bezier(.2,.9,.25,1)}
+#pencarian.aktif{z-index:5}
+#usul{margin-top:8px;padding:4px 10px 10px;border-radius:26px;background:rgba(246,253,249,.97);box-shadow:0 18px 46px rgba(0,30,18,.42),var(--pantul);animation:pudar .18s}
+#isi{transition:left .4s cubic-bezier(.2,.9,.25,1),visibility 0s}
+#bar{transition:left .4s cubic-bezier(.2,.9,.25,1)}
+#lipatsisi{position:absolute;z-index:3;left:calc(var(--side) + 16px);top:50%;margin-top:-38px;width:40px;height:76px;padding:0;border:0;border-radius:0 18px 18px 0;display:grid;place-items:center;background:rgba(250,255,252,.94);box-shadow:6px 6px 18px rgba(0,30,18,.32);color:#00573a;transition:left .4s cubic-bezier(.2,.9,.25,1)}
+#lipatsisi svg{transition:transform .35s}#lipatsisi:hover{background:#fff}
+#app:not([data-view=peta]):not([data-view=rute]):not([data-view=rekap]) #lipatsisi{display:none}
+[data-sisi] #isi{left:calc(-1 * var(--side) - 60px);visibility:hidden;transition:left .4s cubic-bezier(.2,.9,.25,1),visibility 0s .4s}
+[data-sisi] #isi .alat{visibility:visible}
+[data-sisi] #lipatsisi{left:0;width:40px}[data-sisi] #lipatsisi svg{transform:rotate(180deg)}
+[data-sisi] #pencarian{left:16px}[data-sisi] #bar{left:0}[data-sisi] #pesan{left:16px}
 #lembar{align-items:center;justify-content:center;padding:24px}
 #lembar .panel{flex:none;width:100%;max-width:540px;max-height:100%;margin:0;padding:28px;border-radius:34px;animation:naik .35s cubic-bezier(.2,.8,.2,1)}
 .surat{max-height:none}

@@ -52,11 +52,11 @@ function gambarPilihan() {
 }
 
 /* ---------- pilih dan tutup rincian ---------- */
-let teksCari = '', gulirDaftar = 0, segarDaftar = true;
+let gulirDaftar = 0, segarDaftar = true;
 function pilihDapur(id, dariDaftar) {
   const d = cari(id); if (!d) return; pilihan = id;
   if (!history.state?.rinci) history.pushState({ rinci: 1 }, ''); /* tombol kembali HP menutup rincian */
-  layarPeta(true); if (pakaiLaci()) geserLaci('tengah');
+  bukaSisi(); layarPeta(true); if (pakaiLaci()) geserLaci('tengah');
   if (dariDaftar) { const t = titik(d); if (d.kasar) lihat(t, 11); else map.fitBounds([[S.set.lat, S.set.lng], [t.lat, t.lng]], { ...ruang(56, 76), maxZoom: 15, animate: geser() }); }
   gambarPeta(); ambilGaris(d);
 }
@@ -70,15 +70,15 @@ function kartuDapur(d, i) {
     <span><b>${esc(d.nama)}</b><small>${d.kepala ? esc(d.kepala) : 'Kepala SPPG belum diisi'}</small><u>${esc(st)}</u></span><em><b>${teksKm(d)}</b>${teksWaktu(jarakKe(d).mnt)}</em>${IK(G.maju, 18)}</button>`;
 }
 function hasilDaftar() {
-  const q = teksCari.trim().toLowerCase(), dekat = (a, b) => jarakKe(a).km - jarakKe(b).km;
-  const l = D.filter((d) => (wil === 'Semua' || d.wilayah === wil) && (!q || [d.nama, d.kepala, d.alamat, d.wilayah, NAMA_WIL[d.wilayah], d.pc, d.owner].join(' ').toLowerCase().includes(q))).sort(dekat);
-  if (!D.length) return ''; if (!l.length) return `<p class="nihil">${q ? 'Tidak ada SPPG yang cocok dengan "' + esc(teksCari.trim()) + '"' : 'Belum ada SPPG di wilayah ini'}</p>`;
+  const dekat = (a, b) => jarakKe(a).km - jarakKe(b).km;
+  const l = D.filter((d) => (wil === 'Semua' || d.wilayah === wil)).sort(dekat);
+  if (!D.length) return ''; if (!l.length) return `<p class="nihil">Belum ada SPPG di wilayah ini</p>`;
   const tunggu = l.filter((d) => !beres(d)), sudah = l.filter(beres), kel = tunggu.length ? [['Perlu dikunjungi', tunggu]] : [];
   if (wil === 'Semua') for (const w of wilAda()) { const x = sudah.filter((d) => d.wilayah === w); if (x.length) kel.push([NAMA_WIL[w] || w, x]); } else if (sudah.length) kel.push(['Sudah selesai', sudah]);
   let i = 0; return kel.map(([n, x]) => `<h2>${esc(n)}<span>${x.length}</span></h2>${x.map((d) => kartuDapur(d, i++)).join('')}`).join('');
 }
 const NAMA_WIL = { HSS: 'HSS, Kandangan', HST: 'HST, Barabai', HSU: 'HSU, Amuntai', Tapin: 'Tapin, Rantau', Lainnya: 'Wilayah belum diketahui' };
-const isiDaftar = () => `<div class="daftar ${segarDaftar ? 'segarkan' : ''}"><label class="cari">${IK(G.cari)}<input id="caridapur" type="search" enterkeyhint="search" autocomplete="off" placeholder="Cari SPPG, kepala, atau alamat" aria-label="Cari SPPG" value="${esc(teksCari)}"></label><div id="hasil">${hasilDaftar()}</div></div>`;
+const isiDaftar = () => `<div class="daftar ${segarDaftar ? 'segarkan' : ''}"><div id="hasil">${hasilDaftar()}</div></div>`;
 
 /* ---------- rincian satu SPPG ---------- */
 const nomorRapi = (h) => { const n = String(h).replace(/[^\d+]/g, '').replace(/^\+?62/, '0'); return n.length >= 9 ? n.replace(/^(\d{4})(\d{4})(\d+)$/, '$1-$2-$3') : String(h); };
