@@ -347,8 +347,8 @@ button.hk:hover{background:rgba(255,255,255,.9)}
 .statusr{justify-self:start;align-self:flex-start;padding:6px 14px 4px;border-radius:99px;font-size:15px;line-height:20px;font-weight:700;background:#c9eed8;color:#00492f}
 .statusr.tunggu{background:#ffe69a;color:#5a3e00}.statusr.servis{background:#ffd9d0;color:#8a1c13}
 .petak{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.petak div{padding:12px 8px 9px;border-radius:20px;text-align:center;background:rgba(255,255,255,.76);box-shadow:0 3px 10px rgba(6,64,47,.1),inset 1.5px 1.5px 1px #fff}
-.petak b{display:block;font-size:17px;line-height:21px;font-weight:800}.petak span{font-size:13px;line-height:17px;color:var(--redup)}
+.petak div{min-width:0;padding:12px 4px 9px;border-radius:20px;text-align:center;background:rgba(255,255,255,.76);box-shadow:0 3px 10px rgba(6,64,47,.1),inset 1.5px 1.5px 1px #fff}
+.petak b{display:block;font-size:16px;white-space:nowrap;letter-spacing:-.01em;line-height:21px;font-weight:800}.petak span{font-size:13px;line-height:17px;color:var(--redup)}
 .ingat{margin-top:10px;padding:10px 14px 8px;border-radius:16px;background:rgba(255,230,154,.75);color:#5a3e00;font-size:14px;line-height:19px}
 .rk2{margin-top:10px;padding:4px 8px 4px 14px}
 .brs{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 0}
