@@ -359,6 +359,16 @@ button.hk:hover{background:rgba(255,255,255,.9)}
 .kosongb b{font-weight:400;color:var(--redup)}
 .brs button{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#00573a;display:grid;place-items:center}
 .bagir{margin:12px 0 4px}
+.jdh{margin:20px 4px 8px;font-size:18px}
+.hotel .brs{padding:0;gap:4px}
+.hotel .brs>a:first-child{flex:1;min-width:0;min-height:62px;padding:8px 0;display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}
+.hotel i{background:rgba(31,111,200,.14);color:#175a9e}
+.hotel a span{flex:1;min-width:0}
+.hotel em{flex:none;font-style:normal;font-weight:800;font-size:15px;white-space:nowrap;padding-right:6px}
+.tlp{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#00573a;background:rgba(0,99,65,.1)}
+.sumber{margin:8px 4px 4px;font-size:13px;line-height:18px;color:var(--redup)}.sumber a{color:inherit}
+.pinhotel i{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,#4a9ff0,#175a9e);border:2.5px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.pinhotel .tag{position:absolute;top:38px;left:50%;transform:translateX(-50%)}
 @media (hover:hover){.kd:hover{background-color:#fff}.brs button:hover{background:rgba(0,99,65,.1)}}
 
 /* ---------- HP: peta penuh, daftar di lembar yang bisa ditarik ---------- */

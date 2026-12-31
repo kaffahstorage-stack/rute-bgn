@@ -542,7 +542,7 @@ const gps = () => new Promise((ok, no) => {
 
 /* ---------- tombol ---------- */
 const AKSI = {
-  ...AKSI_BAWAAN, ...AKSI_DAFTAR,
+  ...AKSI_BAWAAN, ...AKSI_DAFTAR, ...AKSI_HOTEL,
   /* ambil versi aplikasi dan data terbaru; rute, catatan, dan antrean tetap tersimpan di HP */
   async segarkan() {
     if (!navigator.onLine) { pesan('Tidak ada internet, memakai data tersimpan'); return; }

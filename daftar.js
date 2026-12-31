@@ -47,6 +47,7 @@ async function ambilGaris(d) {
 function gambarPilihan() {
   const d = pilihan && cari(pilihan); if (!d) return; const t = titik(d), g = garisKe.get(kunciJarak(t));
   if (g) { L.polyline(g, { color: '#0c1a10', opacity: .5, weight: 11, interactive: false }).addTo(lapis); L.polyline(g, { color: '#ffcb1f', weight: 5, interactive: false }).addTo(lapis); L.polyline(g, { color: '#16201b', weight: 2, dashArray: '7 9', className: 'alir', interactive: false }).addTo(lapis); }
+  gambarHotel(d);
   if (map.getZoom() < 11) L.marker(t, { zIndexOffset: 2000, title: d.nama, icon: ikon('pin aktif', `<div class="dalam">${pinSvg(t.pasti, true, beres(d))}<span class="tag">${esc(d.nama)}</span></div>`) }).addTo(lapis);
 }
 
@@ -95,6 +96,7 @@ function isiRinci(d) {
     ${t.pasti ? '' : `<p class="ingat">${d.kasar ? 'Titiknya belum diketahui, jadi jaraknya dihitung ke pusat wilayah.' : 'Titiknya perkiraan dari alamat, jadi jaraknya bisa meleset.'}</p>`}
     <div class="kartu rk2">${brs('orang', 'Kepala SPPG', d.kepala, true)}${brs('telp', 'Nomor HP kepala SPPG', d.hp && nomorRapi(d.hp), true)}${ada('orang', 'Owner', d.owner, true)}${ada('telp', 'Nomor HP owner', d.hpOwner && nomorRapi(d.hpOwner), true)}${ada('surat', 'Email', d.email, true)}</div>
     <div class="kartu rk2">${brs('pin', 'Alamat', d.alamat, true)}${brs('pc', 'PC server', d.pc)}${ada('tgl', 'Jadwal', h ? tglRapi(new Date(y, b - 1, h)) : '')}${ada('tgl', 'Selesai dipasang', d.selesai && d.doneAt ? tglRapi(d.doneAt) : '')}${ada('catat', 'Catatan', d.catatan)}${ada('servis', 'Servis terakhir', sv && sv.masalah + ', ' + tglRapi(sv.t))}</div>
+    ${isiHotel(d)}
     ${beres(d) ? `<div class="dua bagir"><button class="btn garis" data-a="bagikandari" data-v="${esc(d.id)}">Bagikan ke status</button></div>` : ''}</div>`;
 }
 const AKSI_DAFTAR = {
